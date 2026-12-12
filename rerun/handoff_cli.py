@@ -4,6 +4,7 @@ import json
 import re
 from .handoff import extraction_jobs, compare, skeptic_job, review_skeptic, digest
 from .workspace import private_root, location, write_new
+from .impact import calculate
 
 
 def read(root, path):
@@ -69,9 +70,38 @@ def assess(root, batch, case_id, isolation_attested):
             'owner_review_required': True}
 
 
+def impact(root, batch, case_id, isolation_attested):
+    case, work = paths(root, batch, case_id)
+    prefix = str(work.relative_to(root))
+    manifest = read(root, prefix + '/manifest.json')
+    jobs = [read(root, prefix + f'/extractor-{label}.json') for label in ('a','b')]
+    if digest(case) != manifest['case_sha256'] or [digest(j) for j in jobs] != manifest['job_hashes']:
+        raise ValueError('Case or extraction job changed after freeze')
+    results = [read(root, prefix + f'/result-{label}.json') for label in ('a','b')]
+    comparison = read(root, prefix + '/comparison.json')
+    fresh = compare(case, jobs, results, isolation_attested=isolation_attested)
+    if fresh != {k:v for k,v in comparison.items() if k != 'skeptic_job_hash'}:
+        raise ValueError('Comparison differs from original evidence')
+    job = read(root, prefix + '/skeptic.json')
+    if digest(job) != comparison['skeptic_job_hash']:
+        raise ValueError('Skeptic job changed after freeze')
+    # Confirm candidate values and target context were not changed in the job.
+    expected = skeptic_job(case, fresh, nonce=lambda _: job['job_id'])
+    if expected != job:
+        raise ValueError('Skeptic job differs from agreed candidates')
+    result = read(root, prefix + '/result-skeptic.json')
+    assessment = read(root, prefix + '/assessment.json')
+    if review_skeptic(job, result, comparison['run_ids'], isolation_attested=isolation_attested) != assessment:
+        raise ValueError('Assessment differs from original skeptic evidence')
+    calculation = calculate(case, comparison, assessment)
+    write_new(work / 'impact.json', calculation)
+    return {'status': calculation['status'], 'machine_verified': False,
+            'owner_review_required': True}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=('stage','challenge','assess'))
+    p.add_argument('action', choices=('stage','challenge','assess','impact'))
     p.add_argument('--workspace', required=True)
     p.add_argument('--batch-id', required=True)
     p.add_argument('--case-id', required=True)
@@ -82,7 +112,7 @@ def main():
     if args.action == 'stage':
         out = stage(root, args.batch_id, args.case_id)
     else:
-        action = challenge if args.action == 'challenge' else assess
+        action = {'challenge': challenge, 'assess': assess, 'impact': impact}[args.action]
         out = action(root, args.batch_id, args.case_id, args.attest_isolation)
     print(json.dumps(out, indent=2))
 

@@ -9,7 +9,8 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 | Europe PMC discovery | Mock-tested; live exact query inaccessible in current environment |
 | Benchmark ground-truth sources | Three published leads identified; raw dataset access/schema/license not verified |
 | Blinded owner-side batch CLI | Implemented; 20 pairs, three mutation types, severity-aware scoring |
-| Independent extraction and skeptic handoffs | Owner-operated benchmark CLI implemented; seven new synthetic tests passed; actual agent execution/isolation not available here |
+| Independent extraction and skeptic handoffs | Owner-operated benchmark CLI implemented; ten new synthetic tests passed; actual agent execution/isolation not available here |
+| Evidence-bound numerical impact | Implemented for benchmark handoffs; calculation only, no status promotion |
 | Human-adjudicated benchmark (20 papers) | Not started |
 | Real batch, human review, author confirmation | Blocked on benchmark approval, independent runs and owner budget |
 
@@ -22,7 +23,7 @@ Owner initializes the private workspace and retrieves the candidate query, then 
 ## Remaining engineering
 
 - Genuine agent execution with isolated contexts, source-only access and externally enforced budget; handoff CLI does not execute models or enforce isolation.
-- Complete numerical gate, clean-environment reproduction and evidence-packet generation for actual findings.
+- Complete independent clean-environment reproduction and evidence-packet generation for actual findings; the current numerical gate is benchmark-only.
 - Assess unmodified-review extraction, report uncertainty/coverage, and obtain independent held-out validation.
 - Owner approves benchmark and budget before assigning real batches.
 

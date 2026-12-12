@@ -1,6 +1,6 @@
 # Independent extraction handoffs (benchmark only)
 
-The owner-side CLI prepares separate extraction jobs and a skeptic challenge. It does not launch models, supply actual context isolation, authenticate run IDs, approve a finding, reproduce the corrected analysis, or implement the full real-paper workflow. It fails closed rather than claiming those capabilities. No API credentials are required by the CLI.
+The owner-side CLI prepares separate extraction jobs and a skeptic challenge. It does not launch models, supply actual context isolation, authenticate run IDs, approve a finding, or implement the full real-paper workflow. It fails closed rather than claiming those capabilities. No API credentials are required by the CLI.
 
 After a 20-paper human-adjudicated cohort has been prepared using benchmark_runner, run:
 
@@ -28,6 +28,16 @@ python -m rerun.handoff_cli assess --workspace ../rerun-work --batch-id m0-v1 --
 
 A missing or unassessable explanation cannot count as ruled out. Any plausible explanation closes the candidate; any unresolved explanation blocks further promotion. Even all ruled-out results remain candidate-awaiting-numerical-and-owner-review. The owner must validate the evidence and complete the numerical and clean-environment gates before any machine-verified label. Hashes detect accidental edits, not dishonesty; an attestation cannot prove isolation. No automatic promotion or external communication occurs.
 
+## Numerical impact (calculation only)
+
+After the assessment, recompute the evidence comparisons and apply only the agreed cells whose alternative explanations were all ruled out:
+
+~~~sh
+python -m rerun.handoff_cli impact --workspace ../rerun-work --batch-id m0-v1 --case-id CASE_ID --attest-isolation
+~~~
+
+The command revalidates the frozen case, extraction jobs, original results, skeptic job and assessment before calculating. It checks the original baseline first, preserves the trial set, changes only matching cells and computes combined and individual coherent trial impacts. The private impact.json contains the full analysis input and provisional severity, or an explicit stop status. It records unresolved trials and always sets machine_verified to false. It is a calculation receipt, not a clean-environment rerun or evidence packet. A separate clean-process reproduction, independent human evidence review and explicit approval are still required.
+
 ## Verification
 
-Seven new unit tests executed locally on synthetic fixtures under Python 3.13.5, including a private file handoff, blinded inputs, mismatch handling, missing evidence, repeated run IDs, source instructions, tamper detection and no-overwrite behavior. No real extraction or skeptic run occurred. The entire repository suite was not executed in this session; the local copy of workspace.py matches the repository Git blob.
+Ten new unit tests executed locally on synthetic fixtures under Python 3.13.5, including a private file handoff, blinded inputs, mismatch handling, missing evidence, repeated run IDs, source instructions, tamper detection and no-overwrite behavior, impact calculations, rejection of stale cell edits, and abstention on unresolved explanations. No real extraction or skeptic run occurred. The entire repository suite was not executed in this session; the local copy of workspace.py matches the repository Git blob.
