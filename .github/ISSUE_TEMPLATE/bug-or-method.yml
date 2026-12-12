@@ -1,0 +1,33 @@
+name: Bug or Statistical Method Issue
+description: Report a calculator boundary bug, CLI issue, or methodological concern (NO candidate paper data)
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **PRIVACY BOUNDARY:** Do **not** post real candidate paper names, DOIs, author names, PDFs, or unverified discrepancies here. Use synthetic/anonymized 2×2 counts only.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Statistical calculator (IV / DL / MH)
+        - Workspace isolation / CLI
+        - Benchmark harness / scoring
+        - Methodology / documentation
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description and minimal synthetic reproduction
+      description: Include synthetic input counts, expected output, and observed output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains no real candidate paper identifiers, author notes, PDFs, or unverified discrepancies.
+          required: true
