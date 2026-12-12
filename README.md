@@ -8,9 +8,9 @@ Rerun reports discrepancies, not intentions. No finding is a clinical recommenda
 
 ## Status
 
-M0: development; real-paper benchmark not yet completed. No verified findings or author confirmations are claimed.
+M0: development; numerical reference checks and discovery/benchmark primitives implemented; real-paper benchmark not yet completed. No verified findings or author confirmations are claimed.
 
-The initial scope is open-access RCT meta-analyses of binary outcomes, published from 2020 onward. The first statistical backend supports inverse-variance risk ratios with fixed effects or DerSimonian–Laird random effects, normal confidence intervals, and strictly positive events and non-events in every arm. Other methods are unsupported until explicitly implemented and validated.
+The initial scope is open-access RCT meta-analyses of binary outcomes, published from 2020 onward. The statistical backend supports inverse-variance risk ratios with fixed effects or DerSimonian–Laird random effects (positive cells), and common-effect Mantel–Haenszel RR with no continuity correction (some single-zero cells supported). Normal confidence intervals only. Other methods remain unsupported.
 
 ## Start locally
 
@@ -23,6 +23,14 @@ python -m unittest discover -s tests -v
 python -m rerun reproduce examples/synthetic-analysis.json
 python -m rerun init-workspace ../rerun-work
 ~~~
+
+For owner-supervised benchmark preparation, discover up to 60 unscreened candidates into the separate workspace:
+
+~~~sh
+python -m rerun.discovery --workspace ../rerun-work --cutoff 2026-12-12 --limit 60
+~~~
+
+The network command requires Europe PMC access. It never marks papers eligible or checks discrepancies. See [M0 readiness](docs/NEXT.md).
 
 Read [RERUN_BRIEF.md](RERUN_BRIEF.md), [AGENTS.md](AGENTS.md) and [methodology](docs/METHODOLOGY.md) before assigning a batch.
 

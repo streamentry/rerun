@@ -2,8 +2,9 @@
 import math
 from decimal import Decimal, InvalidOperation
 from statistics import NormalDist
+from .mh import mh_rr
 
-SUPPORTED = {"iv_fixed_rr", "iv_dl_rr"}
+SUPPORTED = {"iv_fixed_rr", "iv_dl_rr", "mh_fixed_rr"}
 CELLS = ("treatment_events", "treatment_total", "control_events", "control_total")
 
 
@@ -24,6 +25,8 @@ def pool(rows, method, confidence=0.95):
     ids = [r.get("id") for r in rows]
     if len(rows) < 2 or any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("Require >=2 unique, nonempty trial IDs")
+    if method == "mh_fixed_rr":
+        return mh_rr(rows, confidence)
     ev = [_effect(r) for r in rows]
     w = [1 / v for _, v in ev]
     total = math.fsum(w)
@@ -80,6 +83,8 @@ def reproduce(data):
     if data.get("independent_two_arm") is not True:
         raise ValueError("Independent two-arm trial structure must be explicitly established")
     method, level = data["method"], data["confidence"]
+    if method == "mh_fixed_rr" and data.get("continuity_correction") != "none":
+        raise ValueError("MH requires explicitly documented absence of continuity correction")
     before = pool(rows, method, level)
     reported = data["published"]
     matches = all(_matches(before[k], reported[k]) for k in ("rr", "lower", "upper"))

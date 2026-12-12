@@ -1,4 +1,4 @@
-# Methodology v0.1
+# Methodology v0.2
 
 ## Selection and coverage
 
@@ -10,10 +10,12 @@ Store only factual counts, source DOI/URL, table/row/page and retrieval date. Fr
 
 ## Calculator scope
 
-The starter Python backend supports log risk ratio with inverse-variance fixed effects, or DerSimonian–Laird random effects, and two-sided normal confidence intervals. No continuity corrections: zero events, zero non-events, Mantel–Haenszel, Peto, REML, Hartung–Knapp, adjusted ratios, cluster, crossover, multi-arm dependencies and other models are unsupported. Never substitute the supported estimator for a paper's different estimator. The limited backend intentionally fails closed.
+The Python backend supports inverse-variance common-effect and DerSimonian–Laird random-effects log RR with positive cells, plus common-effect Mantel–Haenszel RR without continuity correction (some single-zero cells). Two-sided normal intervals only. Double-zero and double-all-event strata, degenerate pooled MH estimates, continuity corrections, Peto, REML, Hartung–Knapp, adjusted ratios, cluster, crossover and dependent multi-arm data remain unsupported. Never substitute the supported estimator for a paper's different estimator. The limited backend intentionally fails closed.
 
 For each independent trial, with event counts a,c and denominators n1,n0:
 log RR = log((a/n1)/(c/n0)); variance = 1/a - 1/n1 + 1/c - 1/n0. Fixed weights are reciprocal variances. DL uses Q and C from fixed weights, tau^2=max(0,(Q-(k-1))/C); random weights are 1/(variance+tau^2). The interval exponentiates the weighted log estimate plus/minus a normal critical value times sqrt(1/sum(weights)).
+
+For MH let n,m be arm totals and a,c events. Sum R = a*m/(n+m), S = c*n/(n+m) across strata; RR = R/S. The log variance is the sum of (n*m*(a+c)-a*c*(n+m))/(n+m)^2 divided by R*S. Require explicit confirmation of no continuity correction. The standard BCG example matches the published metafor reference to four decimals: https://wviechtb.github.io/metafor/reference/rma.mh.html. A statsmodels comparison also checks the pooled point estimate. These reference checks do not validate every boundary or implementation convention.
 
 Before correction, require reproduction of all three published numbers (point, lower and upper) within the half-unit of the last reported decimal; exact boundary cases fail closed. Store displayed decimal precision as strings, including trailing zeroes. Check published significance explicitly if reported. If a reported endpoint rounds to the null and the actual significance is unknown, stop. No automatic flag if the corrected direction or significance is sensitive to rounding or reasonable analytic ambiguity. Statistical significance is not clinical importance.
 

@@ -1,12 +1,26 @@
-# Next work (M0 only)
+# M0 readiness — 2026-12-12
 
-Status: bootstrap. No real benchmark or paper investigation has been run.
+No real paper has been investigated; real-paper benchmark not run. Do not call this M0 achieved.
 
-1. Cross-check the calculator against a separately implemented statistical package on synthetic data; expand tests for significance and rounding boundaries.
-2. Implement deterministic Europe PMC discovery with a recorded query and manual eligibility checks; persist all paper metadata only in the external workspace.
-3. Add Mantel–Haenszel and explicitly specified zero-cell methods only with independent numerical reference tests. Until then, reject such papers; measure unsupported-method coverage.
-4. Implement isolated extraction and skeptic runs with separate contexts, evidence schemas, resource caps and explicit owner-controlled assignments. Never pass prior extraction results to a second extractor.
-5. Implement benchmark mutation generation and a blinded scoring harness. Human-adjudicate 20 clean analyses before measuring real extraction performance.
-6. Obtain owner approval; perform the first capped real batch, then seek author confirmation manually.
+| Work | Status |
+|---|---|
+| IV fixed / DL random RR | Independent statsmodels comparison on one heterogeneous synthetic dataset |
+| Common-effect MH RR, no correction | Reference example checked against published metafor BCG RR and CI and statsmodels point estimate |
+| Europe PMC discovery | Implemented; mocked API test passed; live end-to-end request pending |
+| Benchmark generation/scoring | First primitives: valid event-count perturbation/digit reversal, randomized pair ordering, exact-cell recall, clean flag rates, missing-coverage check |
+| Agent isolation | Protocol only; no execution adapter or independent runs |
+| Human-adjudicated benchmark (20 papers) | Not started |
+| Real batch, human review, author confirmation | Blocked on benchmark approval, independent runs and owner budget |
 
-Do not build a website, automated outreach, or additional check types before M1. Do not describe any synthetic result as a real finding.
+## Next real action
+
+Owner initializes local workspace, runs capped discovery, screens papers in frozen order and assigns the 20-analysis benchmark. Count only manually adjudicated clean analyses. Capture source and extraction provenance and the published method. Do not run a real batch on the strength of software tests.
+
+## Remaining engineering
+
+- Live Europe PMC smoke test; handle API failures without silently changing selection.
+- Add arm/row swap mutations, severity-stratified scoring, false flags in unchanged cells of planted cases, full case manifest, and a held-out split. Current primitives are not the full benchmark.
+- Add isolated extraction and skeptic execution adapters with no GitHub credentials, separate per-case read-only inputs, independent outputs and budget enforcement. No automatic machine-verification or status upgrade is implemented.
+- Cross-check further numerical boundaries and exact published software conventions; measure unsupported-method coverage rather than expanding estimators prematurely.
+
+No website, outreach automation, additional check types or identifiable candidate data in Git before the relevant owner-approved milestones.

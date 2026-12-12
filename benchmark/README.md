@@ -13,3 +13,9 @@ Record:
 - owner approval or reason for stopping.
 
 The public unit tests do not establish real-world precision, recall, extraction reliability or author confirmation.
+
+## Implemented primitives (not a completed benchmark)
+
+`rerun.benchmark.planted_pair` creates a clean/planted pair from an already adjudicated analysis. Only permitted numerical input fields are copied. It regenerates displayed baseline values at identical precision so that formatting does not reveal labels. Keep its answer key, the seed, and original source rows in an owner-only location. Never give both paired cases to one extractor; provide each case independently with source references separately. A planted baseline is synthetic and never a statement about the original publication.
+
+`score` expects actual independent-run predictions: case ID, trial ID, status, and exact cell/source number for flags. It does not authenticate evidence or promote any status; the owner must independently validate all machine-verified labels. Current implementation counts exact-cell planted recall and false-flagged trials in clean cases, with checked and total denominators. Missing trial accounting or a checked-clean machine-verified flag rate above 10% stops the run. A non-stop result is not approval. Arm/row swaps, severity-aware denominators, full blinding infrastructure and human ground truth remain pending.
