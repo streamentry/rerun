@@ -6,22 +6,24 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 |---|---|
 | IV fixed / DL random RR | Reference comparison documented |
 | Common-effect MH RR, no correction | Reference comparison documented |
-| Europe PMC discovery | Mock-tested; live query inaccessible in current environment |
+| Europe PMC discovery | Mock-tested; live exact query inaccessible in current environment |
 | Benchmark ground-truth sources | Three published leads identified; raw dataset access/schema/license not verified |
-| Blinded owner-side batch CLI | Implemented and locally unit-tested; 20 pairs, three mutation types, severity-aware scoring, input hashes, no overwrites |
-| Agent isolation | Protocol only; no execution adapter or independent runs |
+| Blinded owner-side batch CLI | Implemented; 20 pairs, three mutation types, severity-aware scoring |
+| Independent extraction and skeptic handoffs | Owner-operated benchmark CLI implemented; seven new synthetic tests passed; actual agent execution/isolation not available here |
 | Human-adjudicated benchmark (20 papers) | Not started |
 | Real batch, human review, author confirmation | Blocked on benchmark approval, independent runs and owner budget |
 
 ## Next real action
 
-Retrieve the public external benchmark datasets and initialize the private workspace. See BENCHMARK_SOURCES.md and BENCHMARK_EXECUTION.md. Preserve the distinction between supplementary trial-level validation and the 2020+ M0 cohort. Obtain genuine human adjudication of 20 clean analyses. Do not substitute fixtures or fabricate reviewer attestations.
+Obtain the public data files and a network-connected execution environment. Europe PMC REST and OSF file API requests were retried and were inaccessible; direct network requests in the local container failed DNS resolution. The published SMART Safety article confirms its dataset characteristics, not the contents of the actual files. See BENCHMARK_SOURCES.md.
+
+Owner initializes the private workspace and retrieves the candidate query, then screens and adjudicates 20 eligible clean reviews. The supplementary older-review or trial-only datasets do not replace the M0 cohort. Do not manufacture attestations or simulate independent runs. Follow BENCHMARK_EXECUTION.md and AGENT_HANDOFF.md.
 
 ## Remaining engineering
 
-- Obtain live Europe PMC access and verify exact query and response schema.
-- Execute each benchmark case in isolated extraction A, extraction B, and skeptic environments; restrict filesystem access and credential scope. No automatic machine-verification or status upgrade is implemented.
-- Add separate unmodified-paper end-to-end review-table extraction assessment, coverage and uncertainty reporting, and independent held-out validation.
-- Authenticate review evidence, enforce owner budget, and obtain owner approval before any real batch.
+- Genuine agent execution with isolated contexts, source-only access and externally enforced budget; handoff CLI does not execute models or enforce isolation.
+- Complete numerical gate, clean-environment reproduction and evidence-packet generation for actual findings.
+- Assess unmodified-review extraction, report uncertainty/coverage, and obtain independent held-out validation.
+- Owner approves benchmark and budget before assigning real batches.
 
 No website, outreach automation, additional check types or identifiable candidate data in Git before the relevant owner-approved milestones.
