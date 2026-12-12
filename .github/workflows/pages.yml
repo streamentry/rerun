@@ -1,0 +1,88 @@
+name: Publish Rerun M0 Status to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'streamentry/rerun' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Screen tracked public paths
+        run: python3 scripts/check_public.py
+      - name: Generate minimal M0 CLI status page (no findings or web app)
+        run: |
+          mkdir -p _site
+          GUIDE=$(python3 -m rerun guide --format compact)
+          python3 - "$GUIDE" <<'PY'
+          import html, sys
+          from pathlib import Path
+          guide = html.escape(sys.argv[1])
+          page = f"""<!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="robots" content="noindex">
+            <title>Rerun — M0 Status (CLI-Only)</title>
+            <style>
+              body{{font:16px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f7f7f5;color:#1b2421;max-width:44rem;margin:2rem auto;padding:0 1.25rem}}
+              h1{{font-size:1.5rem;margin-bottom:.25rem}}
+              .tag{{display:inline-block;font-size:.78rem;padding:.2rem .55rem;background:#fcf2df;color:#7a480e;border:1px solid #e6cba3;border-radius:3px}}
+              pre{{background:#fff;border:1px solid #d5ddd5;padding:1rem;overflow-x:auto;border-radius:4px}}
+              a{{color:#1e523f}}
+              ul{{padding-left:1.2rem}}
+            </style>
+          </head>
+          <body>
+            <span class="tag">⚠ M0: Development — No verified findings</span>
+            <h1>Rerun</h1>
+            <p>Fail-closed numerical reproducibility auditing for published RCT meta-analyses. Currently CLI-only; no real-paper benchmark completed and no findings published.</p>
+            <pre>{guide}</pre>
+            <ul>
+              <li><a href="https://github.com/streamentry/rerun">GitHub Repository</a></li>
+              <li><a href="https://github.com/streamentry/rerun/blob/main/docs/METHODOLOGY.md">Methodology</a></li>
+              <li><a href="https://github.com/streamentry/rerun/blob/main/docs/CLI_UX.md">CLI UX Guide</a></li>
+              <li><a href="https://github.com/streamentry/rerun/blob/main/DESIGN.md">Design System</a></li>
+              <li><a href="https://github.com/streamentry/rerun/blob/main/SECURITY.md">Security &amp; Privacy Boundary</a></li>
+            </ul>
+          </body>
+          </html>"""
+          Path("_site/index.html").write_text(page, encoding="utf-8")
+          PY
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
