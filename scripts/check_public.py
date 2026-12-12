@@ -1,8 +1,28 @@
-"""Filename-only defense in depth; owner must inspect full content."""
+"""Path and content defense-in-depth screening; owner must still inspect diffs manually."""
+from pathlib import Path, PurePosixPath
+import re
 import subprocess
-from pathlib import PurePosixPath
 
 FORBIDDEN_ROOTS = {"private", ".private", "workspace", "queue", "logs", "findings"}
+FORBIDDEN_NAMES = {
+    "draft_author_note.md",
+    "owner_config.json",
+    "answer_key.json",
+    "result-a.json",
+    "result-b.json",
+    "result-skeptic.json",
+    "assessment.json",
+}
+SAFE_EMAIL_DOMAINS = {
+    "example.com",
+    "example.org",
+    "example.net",
+    "users.noreply.github.com",
+}
+EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
+QUEUE_PMCID_RE = re.compile(r'"pmcid"\s*:\s*"PMC\d+"')
+QUEUE_PENDING_RE = re.compile(r'"screening"\s*:\s*"pending"')
+REAL_RUNS_ENABLED_RE = re.compile(r'"real_runs_enabled"\s*:\s*true\b')
 
 
 def find_forbidden(tracked):
@@ -14,7 +34,7 @@ def find_forbidden(tracked):
             or name.startswith(("benchmark/private/", "benchmark/results/"))
             or p.suffix.lower() == ".pdf"
             or p.name.startswith(".env")
-            or p.name == "draft_author_note.md"
+            or p.name in FORBIDDEN_NAMES
             or (
                 p.name in {"finding.yaml", "finding.json"}
                 and name != "templates/finding.json"
@@ -25,12 +45,57 @@ def find_forbidden(tracked):
     return bad
 
 
+def find_content_issues(name, text):
+    p = PurePosixPath(name)
+    if p.parts[0] == "tests" or name == "scripts/check_public.py":
+        return []
+    issues = []
+    if text.startswith("%PDF-"):
+        issues.append(f"{name}: PDF header detected")
+    if QUEUE_PMCID_RE.search(text) and QUEUE_PENDING_RE.search(text):
+        issues.append(f"{name}: discovery queue candidate payload detected")
+    if p.suffix.lower() == ".json" and REAL_RUNS_ENABLED_RE.search(text):
+        issues.append(f"{name}: real_runs_enabled=true in tracked JSON")
+    for match in EMAIL_RE.finditer(text):
+        domain = match.group(1).lower()
+        if domain not in SAFE_EMAIL_DOMAINS:
+            issues.append(f"{name}: non-placeholder email domain '{domain}'")
+            break
+    return issues
+
+
+def screen_repo(root=Path(".")):
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=root
+    ).decode().split("\0")
+    bad_paths = find_forbidden(tracked)
+    content_issues = []
+    for name in filter(None, tracked):
+        file_path = root / name
+        if file_path.is_symlink() or not file_path.is_file():
+            continue
+        raw = file_path.read_bytes()
+        if raw.startswith(b"%PDF-"):
+            content_issues.append(f"{name}: PDF header detected")
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        content_issues.extend(find_content_issues(name, text))
+    return bad_paths, content_issues
+
+
 def main():
-    tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-    bad = find_forbidden(tracked)
-    if bad:
-        raise SystemExit("Forbidden tracked paths: " + ", ".join(bad))
-    print("Tracked paths passed basic screening; inspect contents manually.")
+    bad_paths, content_issues = screen_repo()
+    problems = []
+    if bad_paths:
+        problems.append("Forbidden tracked paths: " + ", ".join(bad_paths))
+    if content_issues:
+        problems.append("Forbidden tracked content: " + "; ".join(content_issues))
+    if problems:
+        raise SystemExit("\n".join(problems))
+    print("Tracked paths and content passed basic screening; inspect contents manually.")
 
 
 if __name__ == "__main__":
