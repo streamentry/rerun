@@ -47,3 +47,7 @@ A real benchmark on 20 independently adjudicated analyses is mandatory before an
 ## License
 
 Code: MIT. Original benchmark data and published findings: CC BY 4.0 where rights permit. Third-party material retains its original rights.
+
+## Benchmark preparation
+
+See [candidate benchmark data sources](docs/BENCHMARK_SOURCES.md) and [the owner-side benchmark CLI](docs/BENCHMARK_EXECUTION.md). The harness prepares 40 blinded cases from 20 genuinely adjudicated analyses. No real-paper benchmark or author-confirmed finding has been completed.

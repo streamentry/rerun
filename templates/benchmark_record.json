@@ -1,0 +1,52 @@
+{
+  "paper": {
+    "doi": null,
+    "year": null,
+    "open_access": null,
+    "primary_analysis": null
+  },
+  "analysis": {
+    "effect": "RR",
+    "method": null,
+    "confidence": 0.95,
+    "independent_two_arm": null,
+    "published": {
+      "rr": null,
+      "lower": null,
+      "upper": null
+    },
+    "reported_trials": [],
+    "corrected_trials": []
+  },
+  "sources": [
+    {
+      "trial_id": null,
+      "url": null,
+      "outcome": null,
+      "timepoint": null,
+      "population": null,
+      "treatment_arm": null,
+      "control_arm": null,
+      "open_access": null,
+      "location": null,
+      "counts": {
+        "treatment_events": null,
+        "treatment_total": null,
+        "control_events": null,
+        "control_total": null
+      }
+    }
+  ],
+  "human_reviews": [
+    {
+      "reviewer_id": null,
+      "date": null,
+      "decision": null
+    },
+    {
+      "reviewer_id": null,
+      "date": null,
+      "decision": null
+    }
+  ]
+}
