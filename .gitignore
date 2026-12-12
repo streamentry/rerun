@@ -1,0 +1,19 @@
+# Private work must live outside this repository; these are defense in depth.
+/private/
+/.private/
+/workspace/
+/queue/
+/logs/
+/benchmark/results/
+/benchmark/private/
+/findings/
+**/draft_author_note.md
+**/finding.yaml
+**/finding.json
+*.pdf
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
