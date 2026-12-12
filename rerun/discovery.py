@@ -3,12 +3,14 @@ import argparse
 from datetime import date, datetime, timezone
 import json
 import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from .workspace import private_root, location, write_new
 from .presentation import add_view, emit
 
 API = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search'
+TRANSIENT_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
 
 
 def query(cutoff):
@@ -21,14 +23,39 @@ def query(cutoff):
             '(ABSTRACT:randomized OR ABSTRACT:randomised)')
 
 
-def fetch(params):
+def fetch(params, opener=urlopen, delay=time.sleep, max_attempts=3):
+    if type(max_attempts) is not int or not 1 <= max_attempts <= 5:
+        raise ValueError('max_attempts must be 1..5')
     request = Request(API + '?' + urlencode(params), headers={
         'Accept': 'application/json', 'User-Agent': 'RerunResearch/0.2'})
-    with urlopen(request, timeout=30) as response:
-        raw = response.read(4_000_001)
+    last_error = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with opener(request, timeout=30) as response:
+                raw = response.read(4_000_001)
+            break
+        except HTTPError as err:
+            code = err.code
+            err.close()
+            if code not in TRANSIENT_HTTP_CODES or attempt == max_attempts:
+                raise RuntimeError(f'Europe PMC HTTP error {code}') from err
+            last_error = err
+        except (URLError, TimeoutError) as err:
+            if attempt == max_attempts:
+                raise RuntimeError('Europe PMC network request failed') from err
+            last_error = err
+        delay(0.5 * (2 ** (attempt - 1)))
+    else:
+        raise RuntimeError('Europe PMC request exhausted retries') from last_error
     if len(raw) > 4_000_000:
         raise ValueError('API response too large')
-    return json.loads(raw)
+    try:
+        parsed = json.loads(raw)
+    except (UnicodeDecodeError, json.JSONDecodeError) as err:
+        raise ValueError('Invalid JSON from Europe PMC') from err
+    if not isinstance(parsed, dict):
+        raise ValueError('Malformed Europe PMC response')
+    return parsed
 
 
 def discover(cutoff, limit, get=fetch, delay=time.sleep):
@@ -43,10 +70,15 @@ def discover(cutoff, limit, get=fetch, delay=time.sleep):
         page = get({'query': q, 'format': 'json', 'resultType': 'lite',
                     'pageSize': min(100, limit), 'cursorMark': cursor,
                     'sort': 'P_PDATE_D asc', 'synonym': 'false'})
+        if not isinstance(page, dict) or not isinstance(page.get('resultList'), dict) or not isinstance(page['resultList'].get('result'), list):
+            raise ValueError('Malformed Europe PMC response')
         page_count += 1
-        for row in page['resultList']['result']:
+        rows = page['resultList']['result']
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError('Malformed Europe PMC record')
             pmcid = row.get('pmcid', '')
-            if not (pmcid.startswith('PMC') and pmcid[3:].isdigit() and row.get('isOpenAccess') == 'Y'):
+            if not (isinstance(pmcid, str) and pmcid.startswith('PMC') and pmcid[3:].isdigit() and row.get('isOpenAccess') == 'Y'):
                 continue
             doi = (row.get('doi') or '').strip().lower()
             keys = {pmcid, doi} - {''}
@@ -58,7 +90,7 @@ def discover(cutoff, limit, get=fetch, delay=time.sleep):
             if len(records) == limit:
                 break
         nxt = page.get('nextCursorMark')
-        if len(records) == limit or not nxt or nxt == cursor or not page['resultList']['result']:
+        if len(records) == limit or not nxt or nxt == cursor or not rows:
             break
         cursor = nxt
         delay(0.5)
