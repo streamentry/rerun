@@ -33,7 +33,10 @@ def summary(kind, result, icons=True):
         line('data', label, f"RR {values['rr']:.8g} | CI {values['lower']:.8g} to {values['upper']:.8g}")
 
     status = result.get('status')
-    if kind == 'guide':
+    if kind == 'failure':
+        line('stop', 'Stopped', result['reason'])
+        line('next', 'Next', result['next_action'])
+    elif kind == 'guide':
         line('data', 'Rerun | Owner workflow')
         line('next', '1. Discover', 'rerun.discovery')
         line('wait', '2. Human adjudication', '20 eligible clean reviews')
@@ -153,3 +156,87 @@ def emit(kind, result, mode, stream=None):
     else:
         raise ValueError('Unknown output format')
     print(text, file=stream)
+
+
+# Only fixed, non-identifying diagnostics are shown in human-facing error views.
+# Never render arbitrary exception text, file contents, or private paths.
+EXPECTED_CLI_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, RuntimeError)
+KNOWN_REASONS = frozenset({
+    'Invalid batch ID', 'Invalid batch or case ID', 'Unsafe workspace path',
+    'Workspace must be outside the checkout', 'Workspace must be separate from repository',
+    'Workspace must not be inside Git', 'Workspace must not be inside any Git repository',
+    'Workspace must be a private directory (chmod 700)',
+    'Initialize workspace with python -m rerun init-workspace',
+    'Choose a new workspace directory', 'Batch already exists; never overwrite',
+    'Discovery snapshot already exists; do not overwrite',
+    'Candidate limit must be 1..200', 'Cutoff must be between 2020-01-01 and today',
+    'Invalid JSON from Europe PMC', 'Malformed Europe PMC response',
+    'Malformed Europe PMC record', 'Europe PMC response too large', 'API response too large',
+    'Europe PMC network request failed', 'Europe PMC request exhausted retries',
+    'M0 benchmark requires exactly 20 adjudicated analyses', 'Require 20 distinct review papers',
+    'Two distinct human review attestations required', 'Paper eligibility not established',
+    'Need >=5 trials with clean reported/source equality', 'Clean baseline does not reproduce',
+    'Source provenance/counts incomplete or disagree', 'One adjudicated source record required per trial',
+    'Incomplete or changed benchmark manifest', 'Case changed after freeze',
+    'Case or extraction job changed after freeze', 'Skeptic job changed after freeze',
+    'Owner must attest actual context isolation', 'Owner must attest actual skeptic isolation',
+    'Stop: source instructions or missing attestation', 'Missing trial accounting',
+    'Unsupported estimator; do not substitute', 'Unsupported zero cell or invalid count',
+    'Only RR supported', 'Dataset directory missing', 'Limit must be 1..100',
+    'Invalid discovery snapshot', 'Invalid owner config', 'Invalid per-paper budget',
+    'Batch case directory missing', 'Missing queue directory',
+})
+FAILURE_HINTS = {
+    'workspace': 'Choose a new private directory outside Git',
+    'status': 'Check the local workspace, cutoff and batch selection',
+    'reproduce': 'Check the analysis JSON and supported method',
+    'discover': 'Check Europe PMC access and the private workspace',
+    'screen': 'Check local dataset files and output path',
+    'prepare': 'Check the 20 human-adjudicated records and batch path',
+    'score': 'Check the frozen batch and trial predictions',
+    'stage': 'Check the selected case and handoff directory',
+    'challenge': 'Check both isolated results and the frozen manifest',
+    'assess': 'Check isolated skeptic evidence and comparison',
+    'impact': 'Check the frozen comparison and skeptic assessment',
+}
+
+
+def report_failure(kind, error, mode, stream=None):
+    """Report a concise error without exposing arbitrary exception messages."""
+    if isinstance(error, FileExistsError):
+        reason, hint = 'Output already exists', 'Keep existing evidence; review the chosen output path'
+    elif isinstance(error, FileNotFoundError):
+        reason, hint = 'Required local file or directory missing', FAILURE_HINTS[kind]
+    elif isinstance(error, PermissionError):
+        reason, hint = 'Local access denied', 'Check private workspace permissions'
+    elif isinstance(error, (json.JSONDecodeError, UnicodeError)):
+        reason, hint = 'Invalid local JSON or text encoding', FAILURE_HINTS[kind]
+    elif str(error) in KNOWN_REASONS:
+        reason, hint = str(error), FAILURE_HINTS[kind]
+        if reason == 'Stop: source instructions or missing attestation':
+            hint = 'Stop; record privately and request owner review'
+        elif reason in ('Owner must attest actual context isolation', 'Owner must attest actual skeptic isolation'):
+            hint = 'Confirm genuine isolation with the owner before proceeding'
+        elif reason in ('Batch already exists; never overwrite', 'Discovery snapshot already exists; do not overwrite'):
+            hint = 'Keep existing evidence; review the chosen output path'
+        elif reason.startswith('Europe PMC') or reason.endswith('from Europe PMC'):
+            hint = 'Check Europe PMC access; do not substitute the query'
+    elif kind == 'discover' and isinstance(error, RuntimeError):
+        reason, hint = 'Europe PMC request failed', 'Check API access; do not substitute the query'
+    elif isinstance(error, OSError):
+        reason, hint = 'Local file operation failed', FAILURE_HINTS[kind]
+    else:
+        reason, hint = 'Input or evidence validation failed', FAILURE_HINTS[kind]
+    emit('failure', {'reason': reason, 'next_action': hint}, mode,
+         stream=sys.stderr if stream is None else stream)
+
+
+def run_cli(kind, mode, action):
+    """Preserve legacy output and exit status unless a human view is selected."""
+    if mode not in ('compact', 'plain'):
+        return action()
+    try:
+        return action()
+    except EXPECTED_CLI_ERRORS as error:
+        report_failure(kind, error, mode)
+        return 1

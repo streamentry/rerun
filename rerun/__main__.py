@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 from .stats import reproduce
-from .presentation import add_view, emit, safe
+from .presentation import add_view, emit, safe, report_failure
 from .status import snapshot
 
 
@@ -58,7 +58,9 @@ def main():
         emit("reproduce" if args.cmd == "reproduce" else "workspace", result, args.format)
         return 2 if result.get("status") == "cannot-reproduce-baseline" else 0
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
-        if args.cmd == "status":
+        if args.format in ("compact", "plain") and args.cmd != "guide":
+            report_failure("workspace" if args.cmd == "init-workspace" else args.cmd, e, args.format)
+        elif args.cmd == "status":
             message = "Unreadable local status input" if isinstance(e, OSError) else safe(e)
             print("Stopped: " + message, file=sys.stderr)
         else:

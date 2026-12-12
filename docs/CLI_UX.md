@@ -27,3 +27,7 @@ Status does not execute the workflow, modify the workspace, read answer keys, au
 Nine new tests passed locally using the exact source versions for the status module, CLI integration, renderer, workspace helper and calculator dependencies. Tests include compact/plain/JSON subprocess execution, missing and malformed inputs, symlink rejection, aggregate-only output and unchanged private files. Full repository tests and the full tracked-content check require CI or a full checkout; direct GitHub clone in the execution container failed DNS resolution.
 
 No new scientific milestone or authorization is claimed.
+
+## Compact failure views
+
+For expected input, filesystem and API failures, compact/plain commands print two lines to stderr: a safe reason and one next action. Known protocol stops remain explicit; arbitrary exception details and private paths are omitted. Output never implies that an unsuccessful operation completed. Existing legacy/JSON diagnostic behavior and process exit statuses are preserved. Unexpected programming errors still propagate. No automatic retries, research gate changes, or workspace mutations are introduced by the presentation layer. Integration tests cover missing files across commands, plain/JSON compatibility, frozen snapshot preservation, network failure, and untrusted error text.

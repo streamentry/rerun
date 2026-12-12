@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 from .workspace import private_root, location, write_new
-from .presentation import add_view, emit
+from .presentation import add_view, emit, run_cli
 
 DATASET = 'halfmorepiece/MedSR-Bench'
 REVISION = '442193a550ebeb48dc48230cae3466f913e67857'
@@ -83,6 +83,10 @@ def main():
     p.add_argument('--output', default='benchmark/medsr-leads.json')
     add_view(p, default=None)
     args = p.parse_args()
+    return run_cli('screen', args.format, lambda: execute(args))
+
+
+def execute(args):
     root = private_root(args.workspace)
     directory = location(root, args.dataset_dir)
     target = location(root, args.output)
@@ -99,4 +103,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

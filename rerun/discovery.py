@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from .workspace import private_root, location, write_new
-from .presentation import add_view, emit
+from .presentation import add_view, emit, run_cli
 
 API = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search'
 TRANSIENT_HTTP_CODES = frozenset({429, 500, 502, 503, 504})
@@ -107,9 +107,15 @@ def main():
     p.add_argument('--limit', type=int, required=True)
     add_view(p, default=None)
     args = p.parse_args()
+    return run_cli('discover', args.format, lambda: execute(args))
+
+
+def execute(args):
     root = private_root(args.workspace)
     target = location(root, 'queue/discovery-' + date.fromisoformat(args.cutoff).isoformat() + '.json')
     if target.exists():
+        if args.format in ('compact', 'plain'):
+            raise ValueError('Discovery snapshot already exists; do not overwrite')
         raise SystemExit('Discovery snapshot already exists; do not overwrite')
     result = discover(args.cutoff, args.limit)
     write_new(target, result)
@@ -120,4 +126,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

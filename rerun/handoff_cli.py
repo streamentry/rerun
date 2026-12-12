@@ -6,7 +6,7 @@ import re
 from .handoff import extraction_jobs, compare, skeptic_job, review_skeptic, digest
 from .workspace import private_root, location, write_new
 from .impact import calculate
-from .presentation import add_view, emit
+from .presentation import add_view, emit, run_cli
 
 
 def read(root, path):
@@ -111,6 +111,10 @@ def main():
                    help='Owner confirms actual separate contexts, no shared prior output or hidden key')
     add_view(p)
     args = p.parse_args()
+    return run_cli(args.action, args.format, lambda: execute(args))
+
+
+def execute(args):
     root = private_root(args.workspace)
     if args.action == 'stage':
         out = stage(root, args.batch_id, args.case_id)
@@ -121,4 +125,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

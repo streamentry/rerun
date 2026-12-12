@@ -6,7 +6,7 @@ import re
 import secrets
 from .benchmark_batch import prepare, score, digest
 from .workspace import private_root, location, write_new
-from .presentation import add_view, emit
+from .presentation import add_view, emit, run_cli
 
 
 def read(root, relative):
@@ -62,6 +62,10 @@ def main():
     parser.add_argument('--input', required=True, help='JSON path relative to private workspace')
     add_view(parser)
     args = parser.parse_args()
+    return run_cli(args.action, args.format, lambda: execute(args))
+
+
+def execute(args):
     root = private_root(args.workspace)
     action = prepare_local if args.action == 'prepare' else score_local
     result = action(root, args.batch_id, args.input)

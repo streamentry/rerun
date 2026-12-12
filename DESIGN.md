@@ -58,3 +58,7 @@ When real findings are generated in the private non-Git workspace:
 ## 6. Local status command
 
 Use `python -m rerun status --workspace ../rerun-work` for an owner-only, read-only terminal summary; select a benchmark with `--batch-id`. Reuse the five-glyph vocabulary. Count artifact presence, never infer scientific verification from filenames or config values. Do not print paper identifiers, case identifiers, answer keys or evidence content. Keep all missing owner decisions visible and show one short suggested next action. This is a CLI view, not a website, new research check, or approval mechanism.
+
+## 7. Failure views
+
+Compact/plain input and operational errors use two lines: `⚠ Stopped: reason` and `→ Next: action` (plain omits glyphs). Keep diagnostics on stderr, preserve failure exit codes, and use fixed safe reasons instead of private paths or arbitrary exception strings. Known protocol stops must remain explicit. Unexpected programming errors must still fail rather than be hidden.
