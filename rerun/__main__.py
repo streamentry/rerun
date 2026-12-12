@@ -4,7 +4,8 @@ import json
 import sys
 from pathlib import Path
 from .stats import reproduce
-from .presentation import add_view, emit
+from .presentation import add_view, emit, safe
+from .status import snapshot
 
 
 def init_workspace(path):
@@ -37,8 +38,16 @@ def main():
     add_view(w)
     g = sub.add_parser("guide", help="Show the short owner workflow")
     add_view(g, default="compact")
+    t = sub.add_parser("status", help="Read-only local artifact counts and next step")
+    t.add_argument("--workspace", required=True)
+    t.add_argument("--batch-id")
+    t.add_argument("--cutoff", help="Select a discovery snapshot; default: latest cutoff")
+    add_view(t, default="compact")
     args = p.parse_args()
     try:
+        if args.cmd == "status":
+            emit("status", snapshot(args.workspace, args.batch_id, args.cutoff), args.format)
+            return 0
         if args.cmd == "guide":
             emit("guide", {"workflow": ["discover", "human-adjudication", "benchmark", "independent-evidence", "owner-approval", "human-review-and-disclosure"], "details": "docs/EXECUTION_HANDOFF.md", "note": "Workflow guide, not live progress"}, args.format)
             return 0
@@ -49,7 +58,11 @@ def main():
         emit("reproduce" if args.cmd == "reproduce" else "workspace", result, args.format)
         return 2 if result.get("status") == "cannot-reproduce-baseline" else 0
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
-        print("Stopped: " + str(e), file=sys.stderr)
+        if args.cmd == "status":
+            message = "Unreadable local status input" if isinstance(e, OSError) else safe(e)
+            print("Stopped: " + message, file=sys.stderr)
+        else:
+            print("Stopped: " + str(e), file=sys.stderr)
         return 2
 
 

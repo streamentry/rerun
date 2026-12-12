@@ -43,6 +43,30 @@ def summary(kind, result, icons=True):
         line('wait', '6. Human review, author notice, disclosure')
         line('stop', 'No real batch before benchmark approval and budget')
         line('data', 'Details', 'docs/EXECUTION_HANDOFF.md')
+    elif kind == 'status':
+        line('data', 'Rerun | Local status')
+        d = result['discovery']
+        if d is None:
+            line('wait', 'Discovery', 'No snapshot')
+        else:
+            line('data', 'Discovery metadata', f"{ratio(d['rows'], d['requested'])} ({d['cutoff']})")
+        b = result['batch_artifacts']
+        if b is None:
+            line('wait', 'Benchmark', 'No batch selected')
+        else:
+            n = b['case_files']
+            line('data', 'Case files', ratio(n, 40))
+            line('data', 'Staged / paired / compared', ' | '.join(ratio(b[k], n) for k in ('staged', 'paired_results', 'compared')))
+            line('data', 'Skeptic results / assessments', ' | '.join(ratio(b[k], b['skeptic_packets']) for k in ('skeptic_results', 'assessed')))
+            line('data', 'Impact files', ratio(b['impacts'], b['assessed']))
+            for key, label in (('completion_receipt', 'Preparation receipt'), ('score_file', 'Score file')):
+                line('data' if b[key] else 'wait', label, 'Present' if b[key] else 'Missing')
+        for blocker in result['blockers']:
+            line('stop', blocker)
+        if not result['blockers']:
+            line('wait', 'Config fields set - not approval')
+        line('wait', 'Artifact counts only - no verification or authorization')
+        line('next', 'Next', result['next_action'])
     elif kind == 'workspace':
         line('ok', 'Workspace created', result['workspace'])
         line('stop', 'Real runs disabled')

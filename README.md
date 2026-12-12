@@ -16,6 +16,7 @@ The initial scope is open-access RCT meta-analyses of binary outcomes, published
 
 ```sh
 python -m rerun guide
+python -m rerun status --workspace ../rerun-work
 python -m rerun reproduce examples/synthetic-analysis.json --format compact
 ```
 
@@ -27,7 +28,7 @@ python -m rerun reproduce examples/synthetic-analysis.json --format compact
 | → | Next action |
 | ▪ | Data |
 
-Use `--format compact` on calculator, discovery, benchmark, screening and handoff commands. Use `--format plain` for text-only terminals, or `--format json` for structured results. Existing default outputs are unchanged. Compact numbers are displayed to eight significant digits; JSON and the private artifacts retain the original calculation precision. A completed local step is never a verified finding. The guide describes workflow order, not live milestone status.
+Use `--format compact` on calculator, discovery, benchmark, screening and handoff commands. Use `--format plain` for text-only terminals, or `--format json` for structured results. Existing default outputs are unchanged. Compact numbers are displayed to eight significant digits; JSON and the private artifacts retain the original calculation precision. A completed local step is never a verified finding. The guide describes workflow order, not live milestone status. After initializing a private workspace, `status` shows discovery counts, missing config fields and one suggested next step. Add `--batch-id m0-v1` to see benchmark artifact counts. These are read-only file-presence counts, not verified progress or authorization.
 
 ## Start locally
 

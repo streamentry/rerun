@@ -12,3 +12,18 @@ The terminal is the current user interface. This change adds no website, new che
 Seven isolated local unit tests passed on the presentation module (default JSON, successful and failed reproduction, scoring blockers and undefined rates, unverified steps, plain/ASCII fallback, terminal-control stripping). The exact tested source and test blobs were checked before committing. The full repository and integrated CLI commands were not executed locally because the GitHub clone failed DNS resolution.
 
 This is a usability change only; no scientific milestone has advanced.
+
+## Local status
+
+~~~sh
+python -m rerun status --workspace ../rerun-work
+python -m rerun status --workspace ../rerun-work --batch-id m0-v1
+~~~
+
+Compact mode is the default for the new command; plain and JSON are available. The summary shows the latest discovery cutoff (or select one using --cutoff), metadata row counts, an explicitly selected benchmark's file-presence counts, missing owner-config fields and one suggested next action.
+
+Status does not execute the workflow, modify the workspace, read answer keys, authenticate evidence, or authorize real runs. It does not report identities or private data values. The command counts recognized files, not verified work, and does not read the score or comparison contents. Unknown discovery or unselected batches are not treated as zero completed investigations. Exit 0 means the informational summary was produced, including when blockers are present; invalid/unreadable inputs exit 2. A missing score or incomplete batch is never evidence that a check has passed.
+
+Nine new tests passed locally using the exact source versions for the status module, CLI integration, renderer, workspace helper and calculator dependencies. Tests include compact/plain/JSON subprocess execution, missing and malformed inputs, symlink rejection, aggregate-only output and unchanged private files. Full repository tests and the full tracked-content check require CI or a full checkout; direct GitHub clone in the execution container failed DNS resolution.
+
+No new scientific milestone or authorization is claimed.

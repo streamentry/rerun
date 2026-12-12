@@ -54,3 +54,7 @@ When real findings are generated in the private non-Git workspace:
 
 - Run `python3 -m unittest discover -s tests -v && python3 scripts/check_public.py` after any CLI or presentation change.
 - Verify both `compact` and `plain` outputs, control-character sanitization, and zero private/finding files tracked in Git.
+
+## 6. Local status command
+
+Use `python -m rerun status --workspace ../rerun-work` for an owner-only, read-only terminal summary; select a benchmark with `--batch-id`. Reuse the five-glyph vocabulary. Count artifact presence, never infer scientific verification from filenames or config values. Do not print paper identifiers, case identifiers, answer keys or evidence content. Keep all missing owner decisions visible and show one short suggested next action. This is a CLI view, not a website, new research check, or approval mechanism.
