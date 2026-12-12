@@ -1,0 +1,41 @@
+# Rerun
+
+**Make published science more reproducible, one verified number at a time.**
+
+Rerun is an open-source research-integrity project that checks whether numerical data in published meta-analyses match their original randomized trials. It reconstructs the published analysis before testing the effect of any correction.
+
+Rerun reports discrepancies, not intentions. No finding is a clinical recommendation. No author or journal is contacted automatically.
+
+## Status
+
+M0: development; real-paper benchmark not yet completed. No verified findings or author confirmations are claimed.
+
+The initial scope is open-access RCT meta-analyses of binary outcomes, published from 2020 onward. The first statistical backend supports inverse-variance risk ratios with fixed effects or DerSimonian–Laird random effects, normal confidence intervals, and strictly positive events and non-events in every arm. Other methods are unsupported until explicitly implemented and validated.
+
+## Start locally
+
+Requires Python 3.11+; no third-party dependencies for the starter calculator.
+
+~~~sh
+git clone https://github.com/streamentry/rerun.git
+cd rerun
+python -m unittest discover -s tests -v
+python -m rerun reproduce examples/synthetic-analysis.json
+python -m rerun init-workspace ../rerun-work
+~~~
+
+Read [RERUN_BRIEF.md](RERUN_BRIEF.md), [AGENTS.md](AGENTS.md) and [methodology](docs/METHODOLOGY.md) before assigning a batch.
+
+The workspace is a separate local directory, never a git repository. Keep real-paper queues, flags, audit logs, and correspondence there. Research agents must have no GitHub write credentials. Only the owner can publish reviewed, redacted findings after responsible disclosure. Public contributors should work on code or synthetic fixtures, not post identifiable candidate findings in issues or pull requests.
+
+## Roadmap
+
+- M0: check 20 eligible meta-analyses and obtain one author confirmation.
+- M1: five confirmations and human-reviewed precision >=80%.
+- M2: 25 confirmations, one published correction, three external contributors.
+
+A real benchmark on 20 independently adjudicated analyses is mandatory before any real batch. Synthetic tests validate code, not extraction accuracy.
+
+## License
+
+Code: MIT. Original benchmark data and published findings: CC BY 4.0 where rights permit. Third-party material retains its original rights.

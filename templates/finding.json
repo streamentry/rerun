@@ -1,0 +1,23 @@
+{
+  "id": null,
+  "status": "candidate",
+  "check": "meta_extraction",
+  "paper": {
+    "doi": null,
+    "title": null,
+    "analysis": null
+  },
+  "analysis_file": "analysis.json",
+  "calculator_commit": null,
+  "source_cells": [],
+  "extractions": [],
+  "skeptic": {
+    "run_id": null,
+    "explanations": []
+  },
+  "baseline_verified": false,
+  "clean_rerun_verified": false,
+  "severity": null,
+  "uncertainties": [],
+  "human_review": null
+}

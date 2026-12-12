@@ -1,0 +1,87 @@
+{
+  "description": "Invented counts, no actual paper or author. Identical trial risks yield exact RR 0.5.",
+  "effect": "RR",
+  "method": "iv_fixed_rr",
+  "confidence": 0.95,
+  "independent_two_arm": true,
+  "published": {
+    "rr": "0.50",
+    "lower": "0.28",
+    "upper": "0.89",
+    "significant": true
+  },
+  "reported_trials": [
+    {
+      "id": "synthetic-1",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-2",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-3",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-4",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-5",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    }
+  ],
+  "corrected_trials": [
+    {
+      "id": "synthetic-1",
+      "treatment_events": 12,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-2",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-3",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-4",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    },
+    {
+      "id": "synthetic-5",
+      "treatment_events": 4,
+      "treatment_total": 40,
+      "control_events": 8,
+      "control_total": 40
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+"""Local-only CLI; no publication or author contact capability."""
+import argparse
+import json
+import sys
+from pathlib import Path
+from .stats import reproduce
+
+
+def init_workspace(path):
+    root = Path(path).expanduser().resolve()
+    checkout = Path(__file__).resolve().parents[1]
+    if root == checkout or checkout in root.parents or root in checkout.parents:
+        raise ValueError("Workspace must be separate from repository")
+    if any((p / ".git").exists() for p in (root, *root.parents)):
+        raise ValueError("Workspace must not be inside any Git repository")
+    if root.exists():
+        raise ValueError("Choose a new workspace directory")
+    root.mkdir(mode=0o700, parents=True)
+    for name in ("queue", "findings", "logs", "benchmark/results", "benchmark/hidden", "runs"):
+        (root / name).mkdir(mode=0o700, parents=True)
+    (root / "owner_config.json").write_text(json.dumps({
+        "benchmark_approved": False, "paper_budget_seconds": None,
+        "batch": [], "real_runs_enabled": False
+    }, indent=2) + "\n")
+    return {"workspace": str(root), "real_runs_enabled": False}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("reproduce")
+    r.add_argument("analysis", type=Path)
+    w = sub.add_parser("init-workspace")
+    w.add_argument("path")
+    args = p.parse_args()
+    try:
+        if args.cmd == "reproduce":
+            result = reproduce(json.loads(args.analysis.read_text()))
+        else:
+            result = init_workspace(args.path)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 2 if result.get("status") == "cannot-reproduce-baseline" else 0
+    except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
+        print("Stopped: " + str(e), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

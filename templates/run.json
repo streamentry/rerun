@@ -1,0 +1,9 @@
+{
+  "run_id": null,
+  "protocol_commit": null,
+  "benchmark_approval": null,
+  "owner_approved": false,
+  "paper_budget_seconds": null,
+  "batch": [],
+  "stop_on_privacy_risk": true
+}
