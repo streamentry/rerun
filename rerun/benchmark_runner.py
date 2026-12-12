@@ -1,6 +1,7 @@
 """Owner-only, local M0 batch preparation and scoring CLI."""
 import argparse
 import json
+from pathlib import Path
 import re
 import secrets
 from .benchmark_batch import prepare, score, digest
@@ -39,7 +40,7 @@ def prepare_local(root, batch_id, relative):
 
 def score_local(root, batch_id, relative):
     target = batch_path(root, batch_id)
-    base = str(target.relative_to(root))
+    base = str(target.relative_to(Path(root).expanduser().resolve(strict=True)))
     key = read(root, base + '/owner/answer_key.json')
     marker = read(root, base + '/owner/complete.json')
     if digest(key) != marker['key_sha256'] or len(key['cases']) != marker['cases']:

@@ -20,12 +20,31 @@ def private_root(path):
 
 
 def location(root, name):
-    path = root / name
-    if path.is_absolute() and root not in path.parents:
-        raise ValueError('Output must be in the workspace')
-    if root not in path.resolve().parents or any(p.is_symlink() for p in (path, *path.parents) if p != root):
+    base = Path(root).expanduser().resolve(strict=True)
+    raw = Path(name)
+    if raw.is_absolute():
+        try:
+            rel = raw.relative_to(base)
+        except ValueError:
+            try:
+                rel = raw.relative_to(Path(root).expanduser())
+            except ValueError:
+                raise ValueError('Output must be in the workspace')
+    else:
+        rel = raw
+    if any(part == '..' for part in rel.parts):
         raise ValueError('Unsafe workspace path')
-    return path
+    current = base
+    for part in rel.parts:
+        if part in ('', '.'):
+            continue
+        current = current / part
+        if current.is_symlink():
+            raise ValueError('Unsafe workspace path')
+    resolved = (base / rel).resolve()
+    if base not in resolved.parents:
+        raise ValueError('Unsafe workspace path')
+    return resolved
 
 
 def write_new(path, value):

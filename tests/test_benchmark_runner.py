@@ -14,7 +14,7 @@ class RunnerTest(unittest.TestCase):
             (root/'owner_config.json').write_text('{}')
             (root/'benchmark').mkdir()
             (root/'input.json').write_text(json.dumps(records()))
-            self.assertEqual(private_root(root),root)
+            self.assertEqual(private_root(root),root.resolve())
             self.assertEqual(prepare_local(root,'test','input.json')['cases_prepared'],40)
             with self.assertRaises(ValueError): prepare_local(root,'test','input.json')
             base=root/'benchmark/test'
