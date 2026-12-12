@@ -51,3 +51,7 @@ Code: MIT. Original benchmark data and published findings: CC BY 4.0 where right
 ## Benchmark preparation
 
 See [candidate benchmark data sources](docs/BENCHMARK_SOURCES.md) and [the owner-side benchmark CLI](docs/BENCHMARK_EXECUTION.md). The harness prepares 40 blinded cases from 20 genuinely adjudicated analyses. No real-paper benchmark or author-confirmed finding has been completed.
+
+## Execute the mission
+
+For a network-connected local agent, use [the execution handoff](docs/EXECUTION_HANDOFF.md). It preserves all benchmark, privacy, budget and author-first gates. This is an execution guide, not a new benchmark result.
