@@ -44,3 +44,19 @@ The scanner writes a no-overwrite private JSON inventory and prints only aggrega
 5. Freeze 20 distinct eligible clean reviews and use the existing benchmark harness. Obtain explicit owner approval before real investigation.
 
 If the owner wishes to change the sampling source from the brief, record that amendment before selection; do not silently substitute the supplementary dataset or relax the gates. No authors have been contacted and no scientific finding has been made.
+
+## Original-review triage (follow-up, 2026-12-12)
+
+All 12 structurally matching files were revisited at the pinned revision. Candidate published review editions were located by matching review topics, and the relevant abstracts or article sections were inspected. This is preliminary source identification, not proof of the exact dataset source edition. No RCT numerical extraction or scientific error investigation was performed.
+
+| Primary triage reason | Records |
+|---|---:|
+| Dataset-mapped primary trial list smaller than the corresponding candidate published analysis | 4 |
+| Main outcome continuous rather than binary | 3 |
+| Matching group is a subgroup, secondary outcome or sensitivity analysis rather than the main pooled result | 3 |
+| Main analysis is a network meta-analysis | 2 |
+| Ready to use as M0 benchmark ground truth | 0 |
+
+These categories are mutually exclusive primary triage reasons for this shortlist, not final exclusions from the universe of potential reviews. Different trial-list lengths do not establish an error in either the original review or the supplementary dataset. Several candidates have additional unresolved issues, including estimator support, outcome selection and dependence. Exact edition linkage, full reported rows, source access and independent human review are not established. The private source-level triage inventory was provided to the owner outside Git. The Europe PMC exact discovery query remains inaccessible through the current web client.
+
+**Decision:** do not spend further effort treating structurally matching dataset fragments as complete clean meta-analyses. The next bottleneck is the prespecified Europe PMC discovery result and actual complete reported trial tables. Keep the existing eligibility, human adjudication, isolation and approval gates. Do not expand statistical scope based solely on these leads.
