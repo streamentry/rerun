@@ -10,6 +10,8 @@
 **/draft_author_note.md
 **/finding.yaml
 **/finding.json
+!/templates/finding.json
+!/published/**/finding.json
 *.pdf
 .env
 .env.*

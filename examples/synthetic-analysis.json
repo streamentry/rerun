@@ -6,8 +6,8 @@
   "independent_two_arm": true,
   "published": {
     "rr": "0.50",
-    "lower": "0.28",
-    "upper": "0.89",
+    "lower": "0.30",
+    "upper": "0.82",
     "significant": true
   },
   "reported_trials": [
