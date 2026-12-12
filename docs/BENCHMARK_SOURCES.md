@@ -17,3 +17,7 @@ Use supplementary datasets to develop and evaluate extraction before freezing th
 ## Accessible supplementary benchmark (2026-12-12)
 
 Yun et al. (2024), https://proceedings.mlr.press/v252/yun24a.html, publicly released human annotations and historical model predictions at https://github.com/hyesunyun/llm-meta-analysis. The reference JSON and three prediction files were retrieved successfully from pinned GitHub revision 1bc768d4d098c727c9866eeff909297c38a3e84c. Rerun computed aggregate agreement/error tradeoffs on 171 binary TEST records; 135 had complete reference counts. See ARCHIVED_AGREEMENT.md. This is trial-outcome-level data, not 20 qualifying clean meta-analyses. It cannot replace M0. No identifiable discrepancy about a review is reported.
+
+## Recent review-level supplementary leads (2026-12-12)
+
+MedSR-Bench, https://huggingface.co/datasets/halfmorepiece/MedSR-Bench, is a 100-review structured corpus described in https://doi.org/10.64898/2026.07.30.26359375. Pinned JSON access succeeded for 29 of the first 40 attempted files; 12 readable records have 50 structural binary-RR analysis-group matches. See MEDSR_SCREENING.md. The remaining files, publication dates, primary-outcome alignment, source OA, actual estimator and independent source truth remain unverified. This is a supplementary lead source, not an approved M0 benchmark.

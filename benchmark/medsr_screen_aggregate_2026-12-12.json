@@ -1,0 +1,17 @@
+{
+  "dataset": "halfmorepiece/MedSR-Bench",
+  "revision": "442193a550ebeb48dc48230cae3466f913e67857",
+  "scope": "supplementary structural screen only; not M0",
+  "attempted_files": 40,
+  "parsed_files": 29,
+  "unreadable": {
+    "truncated": 1,
+    "timeout": 10
+  },
+  "unattempted_files": 60,
+  "records_with_structural_matches": 12,
+  "matching_analysis_groups": 50,
+  "verified_m0_eligible_reviews": 0,
+  "independent_source_extractions": 0,
+  "author_confirmations": 0
+}
