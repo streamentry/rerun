@@ -1,6 +1,7 @@
 """Owner-operated benchmark handoffs; no agent execution or status promotion."""
 import argparse
 import json
+from pathlib import Path
 import re
 from .handoff import extraction_jobs, compare, skeptic_job, review_skeptic, digest
 from .workspace import private_root, location, write_new
@@ -37,7 +38,7 @@ def stage(root, batch, case_id):
 
 def challenge(root, batch, case_id, isolation_attested):
     case, work = paths(root, batch, case_id)
-    prefix = str(work.relative_to(root))
+    prefix = str(work.relative_to(Path(root).expanduser().resolve(strict=True)))
     manifest = read(root, prefix + '/manifest.json')
     jobs = [read(root, prefix + f'/extractor-{label}.json') for label in ('a','b')]
     if digest(case) != manifest['case_sha256'] or [digest(j) for j in jobs] != manifest['job_hashes']:
@@ -57,7 +58,7 @@ def challenge(root, batch, case_id, isolation_attested):
 
 def assess(root, batch, case_id, isolation_attested):
     case, work = paths(root, batch, case_id)
-    prefix = str(work.relative_to(root))
+    prefix = str(work.relative_to(Path(root).expanduser().resolve(strict=True)))
     comparison = read(root, prefix + '/comparison.json')
     if comparison['case_sha256'] != digest(case):
         raise ValueError('Case changed after comparison')
@@ -73,7 +74,7 @@ def assess(root, batch, case_id, isolation_attested):
 
 def impact(root, batch, case_id, isolation_attested):
     case, work = paths(root, batch, case_id)
-    prefix = str(work.relative_to(root))
+    prefix = str(work.relative_to(Path(root).expanduser().resolve(strict=True)))
     manifest = read(root, prefix + '/manifest.json')
     jobs = [read(root, prefix + f'/extractor-{label}.json') for label in ('a','b')]
     if digest(case) != manifest['case_sha256'] or [digest(j) for j in jobs] != manifest['job_hashes']:
