@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 from .workspace import private_root, location, write_new
+from .presentation import add_view, emit
 
 DATASET = 'halfmorepiece/MedSR-Bench'
 REVISION = '442193a550ebeb48dc48230cae3466f913e67857'
@@ -80,6 +81,7 @@ def main():
     p.add_argument('--dataset-dir', required=True, help='Directory relative to the external workspace')
     p.add_argument('--limit', type=int, default=100)
     p.add_argument('--output', default='benchmark/medsr-leads.json')
+    add_view(p, default=None)
     args = p.parse_args()
     root = private_root(args.workspace)
     directory = location(root, args.dataset_dir)
@@ -88,8 +90,12 @@ def main():
         raise ValueError('Dataset directory missing')
     result = screen_directory(directory, args.limit)
     write_new(target, result)
-    print(json.dumps({k: result[k] for k in ('attempted','parsed','structural_leads',
-                                             'matching_groups','approved_m0_records')}))
+    counts = {k: result[k] for k in ('attempted','parsed','structural_leads',
+                                     'matching_groups','approved_m0_records')}
+    if args.format is None:
+        print(json.dumps(counts))
+    else:
+        emit('screen', counts, args.format)
 
 
 if __name__ == '__main__':

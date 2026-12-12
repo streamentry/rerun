@@ -6,6 +6,7 @@ import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from .workspace import private_root, location, write_new
+from .presentation import add_view, emit
 
 API = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search'
 
@@ -72,6 +73,7 @@ def main():
     p.add_argument('--workspace', required=True)
     p.add_argument('--cutoff', required=True)
     p.add_argument('--limit', type=int, required=True)
+    add_view(p, default=None)
     args = p.parse_args()
     root = private_root(args.workspace)
     target = location(root, 'queue/discovery-' + date.fromisoformat(args.cutoff).isoformat() + '.json')
@@ -79,7 +81,10 @@ def main():
         raise SystemExit('Discovery snapshot already exists; do not overwrite')
     result = discover(args.cutoff, args.limit)
     write_new(target, result)
-    print(f"Saved {len(result['candidates'])} unscreened candidates locally.")
+    if args.format is None:
+        print(f"Saved {len(result['candidates'])} unscreened candidates locally.")
+    else:
+        emit('discover', result, args.format)
 
 
 if __name__ == '__main__':

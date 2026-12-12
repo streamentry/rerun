@@ -12,6 +12,23 @@ M0: development; numerical reference checks and discovery/benchmark primitives i
 
 The initial scope is open-access RCT meta-analyses of binary outcomes, published from 2020 onward. The statistical backend supports inverse-variance risk ratios with fixed effects or DerSimonian–Laird random effects (positive cells), and common-effect Mantel–Haenszel RR with no continuity correction (some single-zero cells supported). Normal confidence intervals only. Other methods remain unsupported.
 
+## Quick guide
+
+```sh
+python -m rerun guide
+python -m rerun reproduce examples/synthetic-analysis.json --format compact
+```
+
+| Symbol | Meaning |
+|---|---|
+| ✓ | Local step completed |
+| ○ | Pending or unverified |
+| ⚠ | Blocked or approval required |
+| → | Next action |
+| ▪ | Data |
+
+Use `--format compact` on calculator, discovery, benchmark, screening and handoff commands. Use `--format plain` for text-only terminals, or `--format json` for structured results. Existing default outputs are unchanged. Compact numbers are displayed to eight significant digits; JSON and the private artifacts retain the original calculation precision. A completed local step is never a verified finding. The guide describes workflow order, not live milestone status.
+
 ## Start locally
 
 Requires Python 3.11+; no third-party dependencies for the starter calculator.

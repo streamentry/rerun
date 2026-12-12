@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 from .stats import reproduce
+from .presentation import add_view, emit
 
 
 def init_workspace(path):
@@ -30,15 +31,22 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("reproduce")
     r.add_argument("analysis", type=Path)
+    add_view(r)
     w = sub.add_parser("init-workspace")
     w.add_argument("path")
+    add_view(w)
+    g = sub.add_parser("guide", help="Show the short owner workflow")
+    add_view(g, default="compact")
     args = p.parse_args()
     try:
+        if args.cmd == "guide":
+            emit("guide", {"workflow": ["discover", "human-adjudication", "benchmark", "independent-evidence", "owner-approval", "human-review-and-disclosure"], "details": "docs/EXECUTION_HANDOFF.md", "note": "Workflow guide, not live progress"}, args.format)
+            return 0
         if args.cmd == "reproduce":
             result = reproduce(json.loads(args.analysis.read_text()))
         else:
             result = init_workspace(args.path)
-        print(json.dumps(result, indent=2, allow_nan=False))
+        emit("reproduce" if args.cmd == "reproduce" else "workspace", result, args.format)
         return 2 if result.get("status") == "cannot-reproduce-baseline" else 0
     except (OSError, ValueError, TypeError, KeyError, OverflowError) as e:
         print("Stopped: " + str(e), file=sys.stderr)

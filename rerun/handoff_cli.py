@@ -5,6 +5,7 @@ import re
 from .handoff import extraction_jobs, compare, skeptic_job, review_skeptic, digest
 from .workspace import private_root, location, write_new
 from .impact import calculate
+from .presentation import add_view, emit
 
 
 def read(root, path):
@@ -107,6 +108,7 @@ def main():
     p.add_argument('--case-id', required=True)
     p.add_argument('--attest-isolation', action='store_true',
                    help='Owner confirms actual separate contexts, no shared prior output or hidden key')
+    add_view(p)
     args = p.parse_args()
     root = private_root(args.workspace)
     if args.action == 'stage':
@@ -114,7 +116,7 @@ def main():
     else:
         action = {'challenge': challenge, 'assess': assess, 'impact': impact}[args.action]
         out = action(root, args.batch_id, args.case_id, args.attest_isolation)
-    print(json.dumps(out, indent=2))
+    emit(args.action, out, args.format)
 
 
 if __name__ == '__main__':
