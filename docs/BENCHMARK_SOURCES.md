@@ -13,3 +13,7 @@ The exact Europe PMC search could not be retrieved from the web client or altern
 Owner: retrieve the public files using ordinary authorized access, inspect licenses and actual schemas, and keep records in the external workspace. Verify individual source accessibility, trial/outcome alignment and provenance before treating a count as ground truth. A published dataset is not automatically clean for the precise Rerun task.
 
 Use supplementary datasets to develop and evaluate extraction before freezing the M0 protocol. Do not train or tune on the held-out 20-paper cohort. Do not relabel pre-2020 reviews or trial-only datasets as M0-eligible meta-analyses. Preserve the existing human-adjudication and author-first gates.
+
+## Accessible supplementary benchmark (2026-12-12)
+
+Yun et al. (2024), https://proceedings.mlr.press/v252/yun24a.html, publicly released human annotations and historical model predictions at https://github.com/hyesunyun/llm-meta-analysis. The reference JSON and three prediction files were retrieved successfully from pinned GitHub revision 1bc768d4d098c727c9866eeff909297c38a3e84c. Rerun computed aggregate agreement/error tradeoffs on 171 binary TEST records; 135 had complete reference counts. See ARCHIVED_AGREEMENT.md. This is trial-outcome-level data, not 20 qualifying clean meta-analyses. It cannot replace M0. No identifiable discrepancy about a review is reported.

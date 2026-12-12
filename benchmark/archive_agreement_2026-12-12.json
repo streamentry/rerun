@@ -1,0 +1,63 @@
+{
+  "upstream": "hyesunyun/llm-meta-analysis",
+  "revision": "1bc768d4d098c727c9866eeff909297c38a3e84c",
+  "source_blobs": {
+    "gold": "cd7f92be1e717245652e58626407789dad7f42a2",
+    "gpt4": "b69e1432fcd94e94ed9a126ac49e9351abdf305b",
+    "mistral7B": "c705ad594f3637656a1864617963bf8228b4b51c",
+    "gpt35": "da3da34b1cb74307c422d18481997dfc7525a04c"
+  },
+  "allBinaryTest": 171,
+  "completeGold": 135,
+  "incompleteGold": 36,
+  "uniqueCompleteTrials": 43,
+  "singles": {
+    "gpt4": {
+      "accepted": 120,
+      "correct": 99,
+      "wrong": 21,
+      "abstained": 15,
+      "unknownAccepted": 15,
+      "acceptedClusters": 38,
+      "wrongClusters": 14
+    },
+    "mistral7B": {
+      "accepted": 69,
+      "correct": 24,
+      "wrong": 45,
+      "abstained": 66,
+      "unknownAccepted": 17,
+      "acceptedClusters": 32,
+      "wrongClusters": 25
+    },
+    "gpt35": {
+      "accepted": 84,
+      "correct": 45,
+      "wrong": 39,
+      "abstained": 51,
+      "unknownAccepted": 16,
+      "acceptedClusters": 37,
+      "wrongClusters": 21
+    }
+  },
+  "pairs": {
+    "gpt4+mistral7B": {
+      "accepted": 27,
+      "correct": 24,
+      "wrong": 3,
+      "abstained": 108,
+      "unknownAccepted": 1,
+      "acceptedClusters": 16,
+      "wrongClusters": 3
+    },
+    "gpt4+gpt35": {
+      "accepted": 46,
+      "correct": 42,
+      "wrong": 4,
+      "abstained": 89,
+      "unknownAccepted": 4,
+      "acceptedClusters": 27,
+      "wrongClusters": 4
+    }
+  }
+}

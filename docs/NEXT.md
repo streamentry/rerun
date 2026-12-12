@@ -7,7 +7,8 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 | IV fixed / DL random RR | Reference comparison documented |
 | Common-effect MH RR, no correction | Reference comparison documented |
 | Europe PMC discovery | Mock-tested; live exact query inaccessible in current environment |
-| Benchmark ground-truth sources | Three published leads identified; raw dataset access/schema/license not verified |
+| Benchmark ground-truth sources | OSF files unavailable; accessible published GitHub trial-outcome dataset analyzed |
+| Supplementary empirical validation | 135 complete trial-outcome records; correlated wrong model agreement quantified; see ARCHIVED_AGREEMENT.md |
 | Blinded owner-side batch CLI | Implemented; 20 pairs, three mutation types, severity-aware scoring |
 | Independent extraction and skeptic handoffs | Owner-operated benchmark CLI implemented; ten new synthetic tests passed; actual agent execution/isolation not available here |
 | Evidence-bound numerical impact | Implemented for benchmark handoffs; calculation only, no status promotion |
@@ -16,7 +17,7 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 
 ## Next real action
 
-Obtain the public data files and a network-connected execution environment. Europe PMC REST and OSF file API requests were retried and were inaccessible; direct network requests in the local container failed DNS resolution. The published SMART Safety article confirms its dataset characteristics, not the contents of the actual files. See BENCHMARK_SOURCES.md.
+Obtain the public data files and a network-connected execution environment. Europe PMC REST and OSF file API requests were retried and were inaccessible; direct network requests in the local container failed DNS resolution. The SMART Safety article confirms its dataset characteristics, not the contents of the actual files. The Yun et al. GitHub dataset was accessible and analyzed, but it does not meet M0's meta-analysis-level eligibility. See BENCHMARK_SOURCES.md and ARCHIVED_AGREEMENT.md.
 
 Owner initializes the private workspace and retrieves the candidate query, then screens and adjudicates 20 eligible clean reviews. The supplementary older-review or trial-only datasets do not replace the M0 cohort. Do not manufacture attestations or simulate independent runs. Follow BENCHMARK_EXECUTION.md and AGENT_HANDOFF.md.
 
