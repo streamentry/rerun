@@ -6,7 +6,7 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 |---|---|
 | IV fixed / DL random RR | Reference comparison documented |
 | Common-effect MH RR, no correction | Reference comparison documented |
-| Europe PMC discovery | Mock-tested; live exact query inaccessible in current environment |
+| Europe PMC discovery | Mock-tested; live connectivity verified 2026-12-18 (counts only, no snapshot saved): query hitCount 33189; first 66 rows scanned, 6 lacked a PMCID and are now counted in the snapshot's `skipped` field instead of dropped silently |
 | Benchmark ground-truth sources | OSF files unavailable; trial-outcome dataset analyzed; MedSR-Bench supplementary review-level files partly accessible |
 | Supplementary review-level structural screening | 29/40 readable; 12 records with 50 matching groups; 0 verified eligible reviews |
 | Supplementary original-review triage | All 12 shortlisted records checked against likely published review abstracts; 4 partial mapped trial lists, 3 continuous main outcomes, 3 subgroup/secondary-only matches, 2 network analyses; 0 ready for M0 |
