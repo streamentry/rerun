@@ -100,6 +100,32 @@ class DiscoveryFailClosedTest(unittest.TestCase):
         }
         out = discover('2024-01-01', 5, get=lambda _: page, delay=lambda _: None)
         self.assertEqual([c['pmcid'] for c in out['candidates']], ['PMC1001', 'PMC1004'])
+        self.assertEqual(out['skipped'], {'missing_or_invalid_pmcid': 0, 'not_open_access': 1, 'duplicate': 1})
+        self.assertEqual(out['rows_scanned'], 4)
+
+    def test_discover_counts_rows_without_pmcid_instead_of_dropping_silently(self):
+        page = {
+            'hitCount': 3,
+            'resultList': {
+                'result': [
+                    {'isOpenAccess': 'Y', 'pmid': '9', 'pubYear': '2021'},
+                    {'pmcid': 'PMCx', 'isOpenAccess': 'Y', 'pmid': '8', 'pubYear': '2021'},
+                    {'pmcid': 'PMC2001', 'isOpenAccess': 'Y', 'pmid': '7', 'pubYear': '2022'},
+                ]
+            },
+            'nextCursorMark': '*',
+        }
+        out = discover('2024-01-01', 5, get=lambda _: page, delay=lambda _: None)
+        self.assertEqual([c['pmcid'] for c in out['candidates']], ['PMC2001'])
+        self.assertEqual(out['skipped']['missing_or_invalid_pmcid'], 2)
+        self.assertEqual(out['hit_count'], 3)
+
+    def test_discover_hit_count_absent_is_none_and_malformed_fails_closed(self):
+        page = {'resultList': {'result': []}, 'nextCursorMark': '*'}
+        self.assertIsNone(discover('2024-01-01', 5, get=lambda _: page, delay=lambda _: None)['hit_count'])
+        for bad in (-1, '12', True, 1.5):
+            with self.assertRaises(ValueError):
+                discover('2024-01-01', 5, get=lambda _: dict(page, hitCount=bad), delay=lambda _: None)
 
 
 if __name__ == '__main__':

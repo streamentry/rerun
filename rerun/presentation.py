@@ -88,6 +88,10 @@ def summary(kind, result, icons=True):
             line('wait', 'No verification')
     elif kind == 'discover':
         line('data', 'Candidates saved', ratio(len(result['candidates']), result['requested']))
+        skipped = result.get('skipped')
+        if isinstance(skipped, dict):
+            line('data', 'Rows skipped', f"{skipped.get('missing_or_invalid_pmcid', 0)} no PMCID, "
+                 f"{skipped.get('not_open_access', 0)} not open access, {skipped.get('duplicate', 0)} duplicate")
         line('wait', 'Unscreened - eligibility not verified')
         line('next', 'Screen in frozen order')
     elif kind == 'screen':
