@@ -4,7 +4,7 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 
 | Work | Status |
 |---|---|
-| IV fixed / DL random RR | Reference comparison documented |
+| IV fixed / DL random RR | Reference comparison documented, including BCG, near-zero and zero heterogeneity. RevMan "M-H, Random" is a different, unsupported estimator |
 | Common-effect MH RR, no correction | Reference comparison documented |
 | Europe PMC discovery | Mock-tested; live connectivity verified 2026-12-18 (counts only, no snapshot saved): query hitCount 33189; first 66 rows scanned, 6 lacked a PMCID and are now counted in the snapshot's `skipped` field instead of dropped silently |
 | Benchmark ground-truth sources | OSF files unavailable; trial-outcome dataset analyzed; MedSR-Bench supplementary review-level files partly accessible |
