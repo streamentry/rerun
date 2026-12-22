@@ -19,6 +19,8 @@ For MH let n,m be arm totals and a,c events. Sum R = a*m/(n+m), S = c*n/(n+m) ac
 
 Before correction, require reproduction of all three published numbers (point, lower and upper) within the half-unit of the last reported decimal; exact boundary cases fail closed. Store displayed decimal precision as strings, including trailing zeroes. Check published significance explicitly if reported. If a reported endpoint rounds to the null and the actual significance is unknown, stop. No automatic flag if the corrected direction or significance is sensitive to rounding or reasonable analytic ambiguity. Statistical significance is not clinical importance.
 
+`provisional_severity` compares unrounded values, so an RR that moves from 0.997 to 1.003 is classed S1 even when both display as 1.00. When a correction changes the pooled result, `boundary_sensitive` lists each baseline or corrected value (`rr`, `lower`, `upper`) that is indistinguishable from 1 at the precision the review published for it; an exact half unit counts as indistinguishable. A nonempty list means direction or significance is sensitive to rounding: send it to the owner, do not promote it automatically. The severity definition itself is unchanged, and an empty list does not rule out other analytic ambiguity.
+
 S1 takes precedence over S2. S2 uses abs(corrected RR / reported-data RR - 1) > 0.10. S3 otherwise. Severity is computed on unrounded outputs, subject to human review.
 
 ## Benchmark design

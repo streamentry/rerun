@@ -2,7 +2,7 @@ import json
 import math
 import unittest
 from pathlib import Path
-from rerun.stats import pool, reproduce, severity
+from rerun.stats import pool, reproduce, rounds_to_null, severity
 
 
 def row(i, a=4, n=40, c=8, m=40):
@@ -53,6 +53,56 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(severity(base, {"rr": .9, "lower": .7, "upper": 1.1}), "S1")
         self.assertEqual(severity(base, {"rr": .7, "lower": .5, "upper": .9}), "S2")
         self.assertEqual(severity(base, {"rr": .79, "lower": .6, "upper": .9}), "S3")
+
+
+class BoundarySensitivityTest(unittest.TestCase):
+    """Invented counts. Published values are computed displays, not a real paper."""
+
+    NULL_REST = [(100, 1000, 100, 1000), (50, 500, 50, 500), (80, 800, 80, 800), (60, 600, 60, 600)]
+
+    def analysis(self, before, after, places=2):
+        rows, fixed = ([row(i, *cells) for i, cells in enumerate(t)] for t in (before, after))
+        base = pool(rows, "iv_fixed_rr")
+        return dict(effect="RR", method="iv_fixed_rr", confidence=.95, independent_two_arm=True,
+                    published={k: f"{base[k]:.{places}f}" for k in ("rr", "lower", "upper")},
+                    reported_trials=rows, corrected_trials=fixed)
+
+    def test_direction_change_hidden_by_rounding_is_disclosed(self):
+        data = self.analysis([(100, 1000, 101, 1000), *self.NULL_REST],
+                             [(102, 1000, 101, 1000), *self.NULL_REST])
+        result = reproduce(data)
+        self.assertEqual(data["published"]["rr"], "1.00")
+        self.assertEqual(f"{result['corrected']['rr']:.2f}", "1.00")
+        self.assertEqual(result["provisional_severity"], "S1")
+        self.assertEqual(result["boundary_sensitive"], ["baseline.rr", "corrected.rr"])
+
+    def test_corrected_endpoint_rounding_to_null_is_disclosed(self):
+        rest = [(4, 40, 8, 40)] * 4
+        result = reproduce(self.analysis([(4, 40, 8, 38), *rest], [(9, 40, 8, 38), *rest]))
+        self.assertEqual(f"{result['corrected']['upper']:.2f}", "1.00")
+        self.assertEqual(result["boundary_sensitive"], ["corrected.upper"])
+
+    def test_precision_is_taken_from_each_published_value(self):
+        data = self.analysis([(100, 1000, 101, 1000), *self.NULL_REST],
+                             [(102, 1000, 101, 1000), *self.NULL_REST], places=4)
+        self.assertEqual(reproduce(data)["boundary_sensitive"], [])
+        # Only the upper limit is shown coarsely, so only it can hide the null.
+        data["published"].update(upper="1", significant=False)
+        self.assertEqual(reproduce(data)["boundary_sensitive"], ["baseline.upper", "corrected.upper"])
+
+    def test_clear_change_is_not_marked(self):
+        path = Path(__file__).resolve().parents[1] / "examples/synthetic-analysis.json"
+        result = reproduce(json.loads(path.read_text()))
+        self.assertEqual(result["provisional_severity"], "S1")
+        self.assertEqual(result["boundary_sensitive"], [])
+
+    def test_unchanged_table_is_not_marked(self):
+        table = [(100, 1000, 101, 1000), *self.NULL_REST]
+        self.assertEqual(reproduce(self.analysis(table, table))["boundary_sensitive"], [])
+
+    def test_exact_half_unit_counts_as_rounding_to_null(self):
+        for value, expected in ((1.005, True), (.995, True), (1.0051, False), (.9949, False)):
+            self.assertIs(rounds_to_null(value, "0.50"), expected)
 
 
 if __name__ == "__main__":

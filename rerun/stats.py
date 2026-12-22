@@ -47,7 +47,8 @@ def pool(rows, method, confidence=0.95):
             "upper": math.exp(mean + z * se), "tau2": tau2, "k": len(rows)}
 
 
-def _matches(value, shown):
+def _published(shown):
+    """Return the displayed value and half of its last displayed unit."""
     if not isinstance(shown, str):
         raise ValueError("Published estimates must be decimal strings preserving precision")
     try:
@@ -56,8 +57,29 @@ def _matches(value, shown):
         raise ValueError("Invalid published decimal") from e
     if not d.is_finite() or d <= 0 or d.as_tuple().exponent > 0:
         raise ValueError("Invalid published estimate")
-    unit = Decimal(1).scaleb(d.as_tuple().exponent)
-    return abs(Decimal(str(value)) - d) < unit / 2
+    return d, Decimal(1).scaleb(d.as_tuple().exponent) / 2
+
+
+def _matches(value, shown):
+    d, half = _published(shown)
+    return abs(Decimal(str(value)) - d) < half
+
+
+def rounds_to_null(value, shown):
+    """True if value cannot be told apart from RR 1 at the precision of shown."""
+    return abs(Decimal(str(value)) - 1) <= _published(shown)[1]
+
+
+def boundary_sensitive(before, after, published):
+    """Name the values whose side of the null is hidden by published rounding.
+
+    Severity compares unrounded values. When any value named here is involved,
+    the direction or significance needs owner review and is not a robust change.
+    """
+    if before == after:
+        return []
+    return [f"{label}.{k}" for label, result in (("baseline", before), ("corrected", after))
+            for k in ("rr", "lower", "upper") if rounds_to_null(result[k], published[k])]
 
 
 def significant(result):
@@ -98,4 +120,5 @@ def reproduce(data):
     after = pool(fixed, method, level)
     return {"status": "calculation-only", "baseline": before, "corrected": after,
             "provisional_severity": severity(before, after),
+            "boundary_sensitive": boundary_sensitive(before, after, reported),
             "warning": "Numerical reproduction is not a verified extraction finding."}
