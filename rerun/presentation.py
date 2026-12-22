@@ -32,6 +32,11 @@ def summary(kind, result, icons=True):
     def rr(label, values):
         line('data', label, f"RR {values['rr']:.8g} | CI {values['lower']:.8g} to {values['upper']:.8g}")
 
+    def boundary(calculation):
+        names = calculation.get('boundary_sensitive')
+        if names:
+            line('stop', 'Rounds to the null, owner review needed', ', '.join(names))
+
     status = result.get('status')
     if kind == 'failure':
         line('stop', 'Stopped', result['reason'])
@@ -80,6 +85,7 @@ def summary(kind, result, icons=True):
             rr('Baseline', result['baseline'])
             rr('Corrected', result['corrected'])
             line('data', 'Provisional severity', result['provisional_severity'])
+            boundary(result)
             line('wait', 'Calculation only - not a verified finding')
         else:
             line('stop', 'Baseline not reproduced', result.get('reason', status))
@@ -135,6 +141,7 @@ def summary(kind, result, icons=True):
     elif kind == 'impact':
         if status == 'calculation-only':
             line('data', 'Impact calculated')
+            boundary(result.get('calculation', {}))
         else:
             line('stop', 'Impact not calculated', status)
         line('wait', 'Not machine-verified; owner review required')

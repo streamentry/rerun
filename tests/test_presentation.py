@@ -27,6 +27,17 @@ class PresentationTest(unittest.TestCase):
         self.assertIn('RR 0.5 | CI 0.3 to 0.82', text)
         self.assertEqual(data['status'], 'calculation-only')
 
+    def test_boundary_sensitivity_visible(self):
+        v = {'rr': .5, 'lower': .3, 'upper': .82}
+        data = {'status': 'calculation-only', 'baseline': v, 'corrected': v,
+                'provisional_severity': 'S1', 'boundary_sensitive': ['corrected.rr']}
+        self.assertIn('Rounds to the null, owner review needed: corrected.rr', summary('reproduce', data))
+        impact = {'status': 'calculation-only', 'calculation': data, 'individual_trial_impacts': []}
+        self.assertIn('Rounds to the null, owner review needed', summary('impact', impact))
+        data['boundary_sensitive'] = []
+        self.assertNotIn('Rounds to the null', summary('reproduce', data))
+        self.assertNotIn('Rounds to the null', summary('impact', impact))
+
     def test_baseline_failure_visible(self):
         data = {'status': 'cannot-reproduce-baseline', 'reason': 'published significance disagrees'}
         text = summary('reproduce', data, icons=False)
