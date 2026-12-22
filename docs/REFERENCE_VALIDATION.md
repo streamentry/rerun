@@ -49,6 +49,8 @@ Where statsmodels is used, the largest relative difference was below 1e-14. No p
 
 Both display as 0.49 (0.34 to 0.70). A two-decimal baseline match therefore does not show which method a review used. The second row is our own calculation from the published formula, not RevMan output.
 
+The supplement (read 2026-12-23) also says RevMan originally had only DL, added REML in 2025, and now uses REML by default.
+
 ## Discovery reference
 
 Europe PMC REST documentation: https://europepmc.org/RestfulWebService. Candidate query uses PubMed records with PMC open-access availability, a bounded publication-date window and title/abstract keywords. This intentionally narrow query is a convenience sample, not a representative estimate of scientific error prevalence. Cursor traversal and deduplication are mock-tested. Live API connectivity was checked on 2026-12-18 with cutoff 2026-12-12 and limit 60, recording counts only and saving no snapshot: hitCount 33189, 2 pages, 66 rows scanned, 60 candidates, 6 rows without a PMCID despite `IN_PMC:y`. Snapshots now record `hit_count`, `rows_scanned` and `skipped` (missing/invalid PMCID, not open access, duplicate), so frame exclusions are visible to the screener. Whether PMCID-less rows should be resolved (for example via the PMID) rather than excluded is an owner protocol decision; the code still excludes them.
