@@ -86,6 +86,9 @@ class BoundarySensitivityTest(unittest.TestCase):
         data = self.analysis([(100, 1000, 101, 1000), *self.NULL_REST],
                              [(102, 1000, 101, 1000), *self.NULL_REST], places=4)
         self.assertEqual(reproduce(data)["boundary_sensitive"], [])
+        # Only the upper limit is shown coarsely, so only it can hide the null.
+        data["published"].update(upper="1", significant=False)
+        self.assertEqual(reproduce(data)["boundary_sensitive"], ["baseline.upper", "corrected.upper"])
 
     def test_clear_change_is_not_marked(self):
         path = Path(__file__).resolve().parents[1] / "examples/synthetic-analysis.json"

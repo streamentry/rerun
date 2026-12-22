@@ -142,6 +142,10 @@ def summary(kind, result, icons=True):
         if status == 'calculation-only':
             line('data', 'Impact calculated')
             boundary(result.get('calculation', {}))
+            single = result.get('individual_trial_impacts', [])
+            hidden = sum(bool(i['calculation'].get('boundary_sensitive')) for i in single)
+            if hidden:
+                line('stop', 'Single-trial results that round to the null, owner review needed', ratio(hidden, len(single)))
         else:
             line('stop', 'Impact not calculated', status)
         line('wait', 'Not machine-verified; owner review required')

@@ -37,6 +37,12 @@ class PresentationTest(unittest.TestCase):
         data['boundary_sensitive'] = []
         self.assertNotIn('Rounds to the null', summary('reproduce', data))
         self.assertNotIn('Rounds to the null', summary('impact', impact))
+        impact['individual_trial_impacts'] = [
+            {'trial_id': 'private-a', 'calculation': dict(data, boundary_sensitive=['corrected.upper'])},
+            {'trial_id': 'private-b', 'calculation': data}]
+        text = summary('impact', impact)
+        self.assertIn('Single-trial results that round to the null, owner review needed: 1/2', text)
+        self.assertNotIn('private-a', text)
 
     def test_baseline_failure_visible(self):
         data = {'status': 'cannot-reproduce-baseline', 'reason': 'published significance disagrees'}
