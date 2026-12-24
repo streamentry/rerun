@@ -4,11 +4,13 @@ import hashlib
 import hmac
 import json
 import random
+from .intervals import ASSUMPTION, METHOD, exact_interval
 from .stats import CELLS, pool, reproduce, significant, severity
 
 SOURCE_FIELDS = ('trial_id', 'url', 'outcome', 'timepoint', 'population',
                  'treatment_arm', 'control_arm')
 KINDS = ('digit-reversal', 'arm-swap', 'row-swap')
+INTERVAL_CONFIDENCE = 0.95  # reporting only; no blocker reads an interval
 
 
 def digest(obj):
@@ -168,13 +170,19 @@ def score(answer_key, predictions):
                 machine.add(flag)
     def rate(n, d):
         return n / d if d else None
+    def interval(n, d):
+        bounds = exact_interval(n, d, INTERVAL_CONFIDENCE)
+        return list(bounds) if bounds else None
     def metrics(flags, target):
         false_clean = {(c, t) for c, t, _, _ in flags} & clean
         return {'clean_flagged_trials': len(false_clean),
                 'clean_rate_all': rate(len(false_clean), len(clean)),
+                'clean_rate_all_interval': interval(len(false_clean), len(clean)),
                 'clean_rate_checked': rate(len(false_clean), len(clean & checked)),
+                'clean_rate_checked_interval': interval(len(false_clean & checked), len(clean & checked)),
                 'exact_cell_hits': len(flags & target), 'target_cells': len(target),
                 'recall': rate(len(flags & target), len(target)),
+                'recall_interval': interval(len(flags & target), len(target)),
                 'wrong_or_non_target_flags': len(flags - target)}
     cm, mm = metrics(candidate, planted), metrics(machine, eligible)
     complete = [cid for cid, v in key.items() if v['severity'] in ('S1', 'S2')]
@@ -194,4 +202,5 @@ def score(answer_key, predictions):
             'clean_trials': len(clean), 'clean_checked': len(clean & checked),
             'candidate': cm, 'machine_verified': mm, 'eligible_complete_findings': len(complete),
             'eligible_complete_hits': complete_hits, 'blockers': blockers,
+            'interval': {'method': METHOD, 'confidence': INTERVAL_CONFIDENCE, 'assumption': ASSUMPTION},
             'owner_approval_required': True, 'real_runs_enabled': False}
