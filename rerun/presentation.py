@@ -29,6 +29,11 @@ def summary(kind, result, icons=True):
     def rate(n):
         return 'Unknown' if n is None else f'{n:.1%}'
 
+    def spread(n, bounds, level):
+        if n is None or not bounds:
+            return rate(n)
+        return f'{rate(n)}, {level:.0%} interval {rate(bounds[0])} to {rate(bounds[1])}'
+
     def rr(label, values):
         line('data', label, f"RR {values['rr']:.8g} | CI {values['lower']:.8g} to {values['upper']:.8g}")
 
@@ -114,12 +119,18 @@ def summary(kind, result, icons=True):
         line('data', 'Accounted', ratio(result['accounted'], result['all_trials']))
         line('data', 'Checked', ratio(result['checked'], result['all_trials']))
         line('data', 'Clean checked', ratio(result['clean_checked'], result['clean_trials']))
+        info = result.get('interval') or {}
+        level = info.get('confidence', 0.95)
         for key, label in (('candidate', 'Candidate'), ('machine_verified', 'Machine-verified labels')):
             metrics = result[key]
-            line('data', label + ' recall', f"{ratio(metrics['exact_cell_hits'], metrics['target_cells'])} ({rate(metrics['recall'])})")
-            line('data', label + ' clean flags (checked)', f"{ratio(metrics['clean_flagged_trials'], result['clean_checked'])} ({rate(metrics['clean_rate_checked'])})")
+            line('data', label + ' recall', f"{ratio(metrics['exact_cell_hits'], metrics['target_cells'])} "
+                 f"({spread(metrics['recall'], metrics.get('recall_interval'), level)})")
+            line('data', label + ' clean flags (checked)', f"{ratio(metrics['clean_flagged_trials'], result['clean_checked'])} "
+                 f"({spread(metrics['clean_rate_checked'], metrics.get('clean_rate_checked_interval'), level)})")
             line('data', label + ' wrong/non-target flags', metrics['wrong_or_non_target_flags'])
         line('data', 'Complete eligible hits', ratio(result['eligible_complete_hits'], result['eligible_complete_findings']))
+        if info:
+            line('data', 'Intervals', f"{info.get('method')}; {info.get('assumption')}")
         for blocker in result['blockers']:
             line('stop', 'Blocked', blocker)
         if not result['blockers']:

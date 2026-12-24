@@ -57,9 +57,24 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(r['eligible_complete_hits'],1)
         self.assertEqual(r['blockers'],[])
         self.assertFalse(r['real_runs_enabled'])
+        # Uncertainty is reported beside every rate; small counts leave wide intervals.
+        self.assertEqual(r['interval']['method'],'clopper-pearson')
+        self.assertEqual(r['interval']['confidence'],.95)
+        self.assertIn('independent',r['interval']['assumption'])
+        lo,hi=r['machine_verified']['clean_rate_checked_interval']
+        self.assertEqual(lo,0.0)
+        self.assertAlmostEqual(hi,1-.025**.5,places=9)
+        self.assertEqual(r['machine_verified']['clean_rate_all_interval'],[lo,hi])
+        lo,hi=r['candidate']['recall_interval']
+        self.assertAlmostEqual(lo,.025**.5,places=9)
+        self.assertEqual(hi,1.0)
         p[3]['flags']=[dict(cell='control_events',source=9,status='machine-verified')]
         self.assertIn('incorrect-machine-flags',score(key,p)['blockers'])
         self.assertIn('missing-trial-accounting',score(key,p[:-1])['blockers'])
+        unchecked=[dict(x,status='not-checkable',reason='synthetic',flags=[]) if x['case_id']=='a' else x for x in p]
+        u=score(key,unchecked)['machine_verified']
+        self.assertIsNone(u['clean_rate_checked_interval'])
+        self.assertEqual(u['clean_rate_all_interval'][0],0.0)
         p[0]['flags']=[dict(cell='control_events',source=9,status='machine-verified')]
         self.assertIn('clean-machine-flag-rate',score(key,p)['blockers'])
         p[4]['flags'][0]['status']='machine-verified'

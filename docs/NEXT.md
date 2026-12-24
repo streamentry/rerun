@@ -11,7 +11,7 @@ No real paper has been investigated; real-paper benchmark not run. Do not call t
 | Supplementary review-level structural screening | 29/40 readable; 12 records with 50 matching groups; 0 verified eligible reviews |
 | Supplementary original-review triage | All 12 shortlisted records checked against likely published review abstracts; 4 partial mapped trial lists, 3 continuous main outcomes, 3 subgroup/secondary-only matches, 2 network analyses; 0 ready for M0 |
 | Supplementary empirical validation | 135 complete trial-outcome records; correlated wrong model agreement quantified; see ARCHIVED_AGREEMENT.md |
-| Blinded owner-side batch CLI | Implemented; 20 pairs, three mutation types, severity-aware scoring |
+| Blinded owner-side batch CLI | Implemented; 20 pairs, three mutation types, severity-aware scoring, exact binomial intervals on each rate (trial clustering not modelled) |
 | Independent extraction and skeptic handoffs | Owner-operated benchmark CLI implemented; ten new synthetic tests passed; actual agent execution/isolation not available here |
 | Evidence-bound numerical impact | Implemented for benchmark handoffs; calculation only, no status promotion |
 | Human-adjudicated benchmark (20 papers) | Not started |

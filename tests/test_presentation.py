@@ -65,6 +65,20 @@ class PresentationTest(unittest.TestCase):
         data['blockers'] = []
         self.assertIn('not approval', summary('score', data))
 
+    def test_score_shows_intervals_when_present(self):
+        metrics = {'exact_cell_hits': 3, 'target_cells': 4, 'recall': .75, 'recall_interval': [.1941, .9937],
+                   'clean_flagged_trials': 0, 'clean_rate_checked': 0.0,
+                   'clean_rate_checked_interval': [0.0, .1684], 'wrong_or_non_target_flags': 0}
+        data = dict(accounted=24, all_trials=24, checked=24, clean_checked=20, clean_trials=20,
+                    candidate=metrics, machine_verified=metrics, eligible_complete_hits=1,
+                    eligible_complete_findings=1, blockers=[],
+                    interval={'method': 'clopper-pearson', 'confidence': .95,
+                              'assumption': 'synthetic assumption text'})
+        text = summary('score', data, icons=False)
+        self.assertIn('0/20 (0.0%, 95% interval 0.0% to 16.8%)', text)
+        self.assertIn('3/4 (75.0%, 95% interval 19.4% to 99.4%)', text)
+        self.assertIn('Intervals: clopper-pearson; synthetic assumption text', text)
+
     def test_stage_and_discovery_are_not_verified(self):
         self.assertIn('Not machine-verified', summary('stage', {'staged': 2}))
         self.assertIn('eligibility not verified', summary('discover', {'candidates': [], 'requested': 60}))
