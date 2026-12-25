@@ -12,7 +12,16 @@ FORBIDDEN_NAMES = {
     "result-b.json",
     "result-skeptic.json",
     "assessment.json",
+    "extractor-a.json",
+    "extractor-b.json",
+    "comparison.json",
+    "skeptic.json",
+    "impact.json",
+    "adjudicated.json",
+    "predictions.json",
 }
+# Written by benchmark_runner and handoff_cli under benchmark/<batch>/.
+BATCH_DIRS = {"owner", "cases", "handoffs"}
 SAFE_EMAIL_DOMAINS = {
     "example.com",
     "example.org",
@@ -22,6 +31,14 @@ SAFE_EMAIL_DOMAINS = {
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
 QUEUE_PMCID_RE = re.compile(r'"pmcid"\s*:\s*"PMC\d+"')
 QUEUE_PENDING_RE = re.compile(r'"screening"\s*:\s*"pending"')
+# Values only a real harness file carries; templates and prose use null or placeholders.
+BENCHMARK_ARTIFACT_RE = re.compile(
+    r'"(?:case|input|key|comparison|assessment|skeptic_result)_sha256"\s*:\s*"[0-9a-f]{64}"'
+    r'|"job_hashes"\s*:\s*\['
+    r'|"job_id"\s*:\s*"[0-9a-f]{32}"'
+    r'|"case_id"\s*:\s*"[0-9a-f]{24}"'
+    r'|"reviewer_id"\s*:\s*"[^"]'
+)
 REAL_RUNS_ENABLED_RE = re.compile(r'"real_runs_enabled"\s*:\s*true\b')
 
 
@@ -32,6 +49,7 @@ def find_forbidden(tracked):
         if (
             p.parts[0] in FORBIDDEN_ROOTS
             or name.startswith(("benchmark/private/", "benchmark/results/"))
+            or (len(p.parts) > 3 and p.parts[0] == "benchmark" and p.parts[2] in BATCH_DIRS)
             or p.suffix.lower() == ".pdf"
             or p.name.startswith(".env")
             or p.name in FORBIDDEN_NAMES
@@ -54,6 +72,8 @@ def find_content_issues(name, text):
         issues.append(f"{name}: PDF header detected")
     if QUEUE_PMCID_RE.search(text) and QUEUE_PENDING_RE.search(text):
         issues.append(f"{name}: discovery queue candidate payload detected")
+    if BENCHMARK_ARTIFACT_RE.search(text):
+        issues.append(f"{name}: private benchmark artifact detected")
     if p.suffix.lower() == ".json" and REAL_RUNS_ENABLED_RE.search(text):
         issues.append(f"{name}: real_runs_enabled=true in tracked JSON")
     for match in EMAIL_RE.finditer(text):
