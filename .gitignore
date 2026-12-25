@@ -6,6 +6,11 @@
 /logs/
 /benchmark/results/
 /benchmark/private/
+/benchmark/*/owner/
+/benchmark/*/cases/
+/benchmark/*/handoffs/
+/benchmark/adjudicated.json
+/benchmark/predictions.json
 /findings/
 **/draft_author_note.md
 **/finding.yaml

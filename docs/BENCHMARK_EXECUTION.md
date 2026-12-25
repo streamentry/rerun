@@ -16,6 +16,8 @@ python -m rerun.benchmark_runner prepare --workspace ../rerun-work --batch-id m0
 
 The CLI creates benchmark/m0-v1/cases/ with 40 separate case files, and benchmark/m0-v1/owner/ with a secret answer key and completion receipt. The seed is owner-only. Case hashes are checked at scoring time; this detects changes but is not a cryptographic signature against a malicious owner. Never copy owner files to agent environments. Filesystem permissions alone do not isolate agents running as the same user.
 
+If a harness file is ever copied into this repository by mistake, `scripts/check_public.py` rejects it by its path or name, and rejects a renamed copy by its hashes, job ID, case ID or reviewer ID. A renamed `score.json` (aggregate counts) or an edited extract without those fields is not caught, so still read the staged diff.
+
 ## What the benchmark measures
 
 This is a controlled source-matching and correction benchmark: both the clean and planted numerical tables have newly calculated baseline displays at equal precision. Cases are provided as synthetic reported tables; extractors must check the referenced original trials, not compare with the real review's original forest plot to guess whether a case is planted. Arm/row swaps and digit reversals are attempted in a predefined rotating order, with valid alternatives recorded if unavailable. No selection based on severity. A row swap may leave a pooled estimate unchanged; such S3 cases test appropriate abstention.
